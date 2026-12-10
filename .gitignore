@@ -1,0 +1,106 @@
+# =============================================================================
+# SID Tanjung Baru — Root .gitignore
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Laravel / Backend
+# -----------------------------------------------------------------------------
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.phpunit.result.cache
+backend/Homestead.json
+backend/Homestead.yaml
+backend/auth.json
+backend/npm-debug.log
+backend/yarn-error.log
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/bootstrap/cache/*
+!backend/bootstrap/cache/.gitignore
+backend/storage/*.key
+backend/storage/app/private/*
+!backend/storage/app/private/.gitkeep
+backend/storage/app/public/*
+!backend/storage/app/public/.gitkeep
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+!backend/storage/logs/.gitkeep
+
+# -----------------------------------------------------------------------------
+# Flutter / Mobile
+# -----------------------------------------------------------------------------
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins*
+mobile/.packages
+mobile/.pub-cache/
+mobile/.pub/
+mobile/android/.gradle/
+mobile/android/captures/
+mobile/android/gradlew
+mobile/android/gradlew.bat
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+mobile/ios/Flutter/ephemeral/
+mobile/ios/Pods/
+mobile/.metadata
+
+# Mobile Build & Signing Artifacts
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+
+# -----------------------------------------------------------------------------
+# OS, IDE & Editor Junk
+# -----------------------------------------------------------------------------
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# -----------------------------------------------------------------------------
+# Database Dumps, Archives & Secrets
+# -----------------------------------------------------------------------------
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.pem
+*.key
+.env
+.env.local
+.env.*.local
+
+# -----------------------------------------------------------------------------
+# Always allow template env files and directory placeholders
+# -----------------------------------------------------------------------------
+!.env.example
+!backend/.env.example
+!.gitkeep
+!**/.gitkeep

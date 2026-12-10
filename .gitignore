@@ -65,7 +65,9 @@ mobile/ios/Flutter/ephemeral/
 mobile/ios/Pods/
 mobile/.metadata
 
-# Mobile Build & Signing Artifacts
+# Mobile Build & Signing Artifacts & Portable Demo Outputs
+dist/
+backups/
 *.apk
 *.aab
 *.ipa

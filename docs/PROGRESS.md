@@ -17,7 +17,7 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 | **Wave 6A** | Fondasi Aplikasi Mobile Android Flutter (`mobile/`): Setup Flutter `3.50.2` / Dart `3.14.2`, Bundel Lokal `Plus Jakarta Sans` & `Lucide Icons`, Sistem Desain `Premium Natural x Modern Fresh`, Pengaturan Server Lokal (`base_url` + tes `/api/v1/health`), `ApiClient` Sanctum + `flutter_secure_storage`, Auth/Registrasi/Profil (`UC-01`–`UC-03`), Verifikasi QR Publik (`UC-09`), & Adaptive 2-Role Shells (`CitizenShell` & `RtKadusShell`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 6B** | Modul Fitur Lengkap Aplikasi Mobile Android (`mobile/`): Media Terautentikasi & Pengunduh PDF Privat, Local Heads-Up Notifications + Polling `?after_id=` (`UC-10`), Informasi Publik & Profil Desa (`UC-04`), Transparansi APBDes (`UC-05`), Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat (`UC-06`, `UC-07`), Pengaduan Masyarakat (`UC-08`), & Disposisi + Tindak Lanjut Lapangan RT/Kepala Dusun (`UC-11`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 7** | Pengujian Integrasi End-to-End (`BB-01`–`BB-10`), Audit Keamanan & Hardening (Draft Cover Isolation, Upload MIME/5MB, IDOR, Error Hygiene), Polish UI/UX Responsif Web + Mobile (`360×640 @ 1.2x`), & Pembaruan `docs/TESTING.md` | **Selesai (Completed)** | 2026-12-10 |
-| **Wave 8** | Skrip Portable Local Setup (`scripts/`), Finalisasi Panduan Setup `README.md`, Verifikasi Seed Demo, Audit Keamanan & Kebersihan Repo, Kesiapan Demo Sidang | Menunggu (Pending) | — |
+| **Wave 8** | Release APK Build Verification (`dist/SID-Tanjung-Baru-demo.apk`), 7 Skrip Portable Local Setup (`scripts/` + `_detect-env.bat`), Pembaruan `.gitignore`, Finalisasi `README.md`, Panduan Demo Sidang (`docs/PANDUAN_SIDANG.md`), & Audit Kebersihan Pre-Merge | **Selesai (Completed)** | 2026-12-10 |
 
 ---
 
@@ -101,7 +101,28 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
   - Mobile `flutter build apk --debug`: **Sukses** (`17.8s`).
   - Memperbarui matriks `BB-01`–`BB-10`, hasil audit keamanan, dan daftar periksa demo sidang di `docs/TESTING.md`.
 
+### Wave 8 — Selesai (2026-12-10)
+- **`.gitignore` & Isolasi Output Portabel**:
+  - Menambahkan `dist/` dan `backups/` ke `.gitignore` root bersama `*.apk`, `*.aab`, `*.sql`, `*.jks`, dan `*.keystore` agar artefak APK demo dan cadangan SQL tidak pernah terlacak Git.
+- **Skrip Portable Local Setup & Demo Sidang (`scripts/`)**:
+  - Menghapus `scripts/.gitkeep` dan membangun helper `scripts/_detect-env.bat` (auto-deteksi Laragon PHP 8.3+, Laragon MySQL/mysqldump, Composer, Node/npm, Flutter, JBR `JAVA_HOME`, dan Android SDK `adb`) beserta 7 skrip Windows `.bat` (CRLF + pesan Bahasa Indonesia + penanganan error):
+    1. `scripts/setup.bat` (instalasi awal 1-klik di laptop baru tanpa butuh Flutter SDK)
+    2. `scripts/start.bat` (cek MySQL 3306, tampilkan IP LAN aktif & seluruh URL akses, jalankan `artisan serve --host=0.0.0.0 --port=8000`)
+    3. `scripts/stop.bat` (hentikan proses port `8000` secara aman tanpa mengganggu Laragon)
+    4. `scripts/update.bat` (`git pull`, `composer install`, `npm run build`, migrasi non-destruktif, `optimize:clear`)
+    5. `scripts/backup.bat` (ekspor cadangan SQL bertanggal ke `backups\` via `mysqldump.exe`)
+    6. `scripts/connect-usb.bat` (cek perangkat USB ADB & jalankan `adb reverse tcp:8000 tcp:8000`)
+    7. `scripts/build-apk.bat` (`flutter pub get`, `analyze`, `test`, `build apk --release`, salin ke `dist\SID-Tanjung-Baru-demo.apk`)
+- **Dokumentasi Akhir & Panduan Sidang**:
+  - Memfinalisasi `README.md` dengan stack terverifikasi, panduan Quick-Start, panduan Portable Setup laptop kedua (tanpa Flutter SDK), daftar skrip `scripts/`, dan tabel akun `[DATA SIMULASI]`.
+  - Membuat `docs/PANDUAN_SIDANG.md` berisi daftar periksa pra-sidang, naskah demo 8–10 menit untuk seluruh 4 peran, rencana kontingensi jaringan (Plan A Hotspot LAN / Plan B USB `adb reverse` + `scrcpy` / Plan C Emulator), serta catatan sinkronisasi BAB IV & BAB V skripsi.
+- **Verifikasi Akhir Pre-Merge**:
+  - `scripts\backup.bat`: sukses menghasilkan cadangan SQL `48.539 byte` di `backups\`.
+  - `scripts\build-apk.bat`: `flutter analyze` **0 issues**, `flutter test` **19/19 PASS**, dan `flutter build apk --release` **sukses** (`dist/SID-Tanjung-Baru-demo.apk`, `72.998.120 byte` / `69,6 MB`).
+  - Backend: `php .\vendor\bin\phpunit --testdox` **42/42 tests PASS (891 assertions)** & `npm run build` **sukses** (`827ms`).
+  - Audit Git: 0 file `.env`, `.apk`, `.sql`, `dist/`, `backups/`, atau berkas private storage yang terlacak.
+
 ---
 
-## Langkah Berikutnya
-- **Wave 8**: Skrip Portable Local Setup (`scripts/`), finalisasi panduan setup `README.md`, verifikasi seed demo, build APK rilis/demo, audit akhir kebersihan repositori, dan kesiapan demo sidang skripsi.
+## Status Akhir Proyek
+- **Seluruh 8 Wave (Wave 0 s.d. Wave 8) SELESAI** dan terverifikasi siap merge dari branch `develop` ke `main` serta siap untuk demo sidang skripsi.

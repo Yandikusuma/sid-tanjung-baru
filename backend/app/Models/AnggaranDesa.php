@@ -18,6 +18,7 @@ class AnggaranDesa extends Model
         'realisasi',
         'sumber_dana',
         'keterangan',
+        'status_publikasi',
         'created_by',
         'updated_by',
     ];

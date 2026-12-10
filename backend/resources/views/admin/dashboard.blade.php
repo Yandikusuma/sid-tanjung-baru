@@ -223,28 +223,30 @@
                 @else
                     <ul class="divide-y divide-[#EFECE3]">
                         @foreach ($pengaduanTerbaru as $aduan)
-                            <li class="px-5 py-4 hover:bg-[#F6F3EB]/70 transition-snappy">
-                                <div class="flex items-start justify-between gap-2">
-                                    <span class="text-[12px] font-semibold text-[#6D7065] tabular-nums-strict">
-                                        {{ $aduan->kode_pengaduan }}
-                                    </span>
-                                    <x-ui.badge :status="$aduan->status" />
-                                </div>
-                                <p class="mt-1.5 text-[14px] font-semibold text-[#222A23] leading-snug">
-                                    {{ $aduan->judul }}
-                                </p>
-                                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6D7065]">
-                                    <span class="inline-flex items-center gap-1">
-                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#938572]" aria-hidden="true"></i>
-                                        <span>{{ $aduan->dusun ?? 'Desa Tanjung Baru' }}{{ $aduan->rt ? ' / RT ' . $aduan->rt : '' }}</span>
-                                    </span>
-                                    @if ($aduan->petugasDitugaskan)
-                                        <span class="inline-flex items-center gap-1">
-                                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#938572]" aria-hidden="true"></i>
-                                            <span class="truncate max-w-[180px]">{{ $aduan->petugasDitugaskan->nama }}</span>
+                            <li class="hover:bg-[#F6F3EB]/70 transition-snappy">
+                                <a href="{{ route('admin.pengaduan.show', $aduan) }}" class="block px-5 py-4">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="text-[12px] font-semibold text-[#6D7065] tabular-nums-strict">
+                                            {{ $aduan->kode_pengaduan }}
                                         </span>
-                                    @endif
-                                </div>
+                                        <x-ui.badge :status="$aduan->status" />
+                                    </div>
+                                    <p class="mt-1.5 text-[14px] font-semibold text-[#222A23] leading-snug">
+                                        {{ $aduan->judul }}
+                                    </p>
+                                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6D7065]">
+                                        <span class="inline-flex items-center gap-1">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#938572]" aria-hidden="true"></i>
+                                            <span>{{ $aduan->dusun ?? 'Desa Tanjung Baru' }}{{ $aduan->rt ? ' / RT ' . $aduan->rt : '' }}</span>
+                                        </span>
+                                        @if ($aduan->petugasDitugaskan)
+                                            <span class="inline-flex items-center gap-1">
+                                                <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#938572]" aria-hidden="true"></i>
+                                                <span class="truncate max-w-[180px]">{{ $aduan->petugasDitugaskan->nama }}</span>
+                                            </span>
+                                        @endif
+                                    </div>
+                                </a>
                             </li>
                         @endforeach
                     </ul>

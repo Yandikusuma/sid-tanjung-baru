@@ -264,6 +264,7 @@ Data transparansi Anggaran Pendapatan dan Belanja Desa (APBDes) per tahun anggar
 | `realisasi` | `DECIMAL(15,2)` | `DEFAULT 0.00` | Realisasi penyerapan (Rupiah) |
 | `sumber_dana` | `VARCHAR(100)` | `NULL` | Mis. DD, ADD, PADes, Bantuan Provinsi |
 | `keterangan` | `TEXT` | `NULL` | Catatan tambahan |
+| `status_publikasi` | `ENUM('draft','terbit')` | `INDEX, DEFAULT 'terbit'` | Status visibilitas publik APBDes |
 | `created_by` | `BIGINT UNSIGNED` | `FK -> users.id (RESTRICT), NOT NULL` | Pembuat data |
 | `updated_by` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Pengubah terakhir |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |

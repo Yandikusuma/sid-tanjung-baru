@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\Web\AnggaranController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\InformasiPublikController;
 use App\Http\Controllers\Web\JenisSuratController;
-use App\Http\Controllers\Web\ModulePlaceholderController;
+use App\Http\Controllers\Web\LaporanController;
+use App\Http\Controllers\Web\LogAktivitasController;
 use App\Http\Controllers\Web\PendudukController;
+use App\Http\Controllers\Web\PengaduanController;
+use App\Http\Controllers\Web\PenggunaController;
 use App\Http\Controllers\Web\PersetujuanSuratController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\SuratController;
@@ -22,6 +27,10 @@ Route::get('/', function () {
 Route::get('/verifikasi', [VerifikasiPublikController::class, 'index'])
     ->middleware('throttle:30,1')
     ->name('verifikasi.public');
+
+// Media publik gambar sampul Informasi Publik (aman di Laragon Windows tanpa symlink)
+Route::get('/media/informasi/{informasi}', [InformasiPublikController::class, 'streamCover'])
+    ->name('media.informasi.cover');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -84,52 +93,70 @@ Route::prefix('admin')
             ->name('surat.verify');
 
         // =====================================================================
-        // WAVE 3: Persetujuan Surat Kepala Desa (UC-16 — Strict Kepala Desa)
+        // WAVE 4: Pengaduan Masyarakat & Disposisi RT/Kadus (UC-17)
+        // =====================================================================
+        Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
+        Route::get('/pengaduan/tanggapan/{tanggapan}/foto', [PengaduanController::class, 'streamResponsePhoto'])->name('pengaduan.tanggapan.foto');
+        Route::get('/pengaduan/{pengaduan}/foto-bukti', [PengaduanController::class, 'streamInitialPhoto'])->name('pengaduan.foto-bukti');
+        Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])->name('pengaduan.show');
+
+        Route::middleware('role:staf_desa')->group(function (): void {
+            Route::post('/pengaduan/{pengaduan}/disposisi', [PengaduanController::class, 'dispose'])->name('pengaduan.disposisi');
+            Route::post('/pengaduan/{pengaduan}/tanggapi', [PengaduanController::class, 'respond'])->name('pengaduan.tanggapi');
+        });
+
+        // =====================================================================
+        // WAVE 4: Informasi Publik & Profil Resmi Desa (UC-18)
+        // =====================================================================
+        Route::get('/informasi-publik', [InformasiPublikController::class, 'index'])->name('informasi.index');
+
+        Route::middleware('role:staf_desa')->group(function (): void {
+            Route::get('/informasi-publik/tambah', [InformasiPublikController::class, 'create'])->name('informasi.create');
+            Route::post('/informasi-publik', [InformasiPublikController::class, 'store'])->name('informasi.store');
+            Route::get('/informasi-publik/{informasi}/ubah', [InformasiPublikController::class, 'edit'])->name('informasi.edit');
+            Route::put('/informasi-publik/{informasi}', [InformasiPublikController::class, 'update'])->name('informasi.update');
+            Route::delete('/informasi-publik/{informasi}', [InformasiPublikController::class, 'destroy'])->name('informasi.destroy');
+            Route::put('/informasi-publik/profil-desa/simpan', [InformasiPublikController::class, 'updateProfil'])->name('informasi.profil.update');
+        });
+
+        // =====================================================================
+        // WAVE 4: Transparansi Anggaran Desa / APBDes (UC-19)
+        // =====================================================================
+        Route::get('/anggaran', [AnggaranController::class, 'index'])->name('anggaran.index');
+
+        Route::middleware('role:staf_desa')->group(function (): void {
+            Route::get('/anggaran/tambah', [AnggaranController::class, 'create'])->name('anggaran.create');
+            Route::post('/anggaran', [AnggaranController::class, 'store'])->name('anggaran.store');
+            Route::get('/anggaran/{anggaran}/ubah', [AnggaranController::class, 'edit'])->name('anggaran.edit');
+            Route::put('/anggaran/{anggaran}', [AnggaranController::class, 'update'])->name('anggaran.update');
+            Route::delete('/anggaran/{anggaran}', [AnggaranController::class, 'destroy'])->name('anggaran.destroy');
+        });
+
+        // =====================================================================
+        // WAVE 4: Pusat Laporan Rekapitulasi PDF (UC-20)
+        // =====================================================================
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/cetak', [LaporanController::class, 'generate'])->name('laporan.cetak');
+
+        // =====================================================================
+        // STRICT KEPALA DESA ONLY (staf_desa -> 403 Forbidden)
         // =====================================================================
         Route::middleware('role:kepala_desa')->group(function (): void {
+            // Wave 3: Persetujuan Surat (UC-16)
             Route::get('/persetujuan', [PersetujuanSuratController::class, 'index'])->name('persetujuan.index');
             Route::get('/persetujuan/{surat}', [PersetujuanSuratController::class, 'show'])->name('persetujuan.show');
             Route::get('/persetujuan/{surat}/draf-pdf', [PersetujuanSuratController::class, 'draftPdf'])->name('persetujuan.draft-pdf');
             Route::post('/persetujuan/{surat}/keputusan', [PersetujuanSuratController::class, 'decide'])->name('persetujuan.decide');
 
-            // Rute modul terjadwal Wave 4 khusus Kepala Desa
-            Route::get('/pengguna', [ModulePlaceholderController::class, 'show'])
-                ->defaults('judul', 'Manajemen Pengguna')
-                ->defaults('gelombang', 'Wave 4')
-                ->defaults('deskripsi', 'Pengelolaan akun perangkat desa, aktivasi akun warga, dan kontrol status pengguna akan diaktifkan pada Wave 4.')
-                ->name('pengguna.index');
+            // Wave 4: Manajemen Pengguna Petugas (UC-20)
+            Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
+            Route::get('/pengguna/tambah', [PenggunaController::class, 'create'])->name('pengguna.create');
+            Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
+            Route::get('/pengguna/{pengguna}/ubah', [PenggunaController::class, 'edit'])->name('pengguna.edit');
+            Route::put('/pengguna/{pengguna}', [PenggunaController::class, 'update'])->name('pengguna.update');
+            Route::post('/pengguna/{pengguna}/toggle-status', [PenggunaController::class, 'toggleStatus'])->name('pengguna.toggle-status');
 
-            Route::get('/log-aktivitas', [ModulePlaceholderController::class, 'show'])
-                ->defaults('judul', 'Log Aktivitas')
-                ->defaults('gelombang', 'Wave 4')
-                ->defaults('deskripsi', 'Audit jejak aktivitas login, persetujuan surat, disposisi pengaduan, dan perubahan data penting akan diaktifkan pada Wave 4.')
-                ->name('log-aktivitas.index');
+            // Wave 4: Log Aktivitas Audit (UC-20)
+            Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])->name('log-aktivitas.index');
         });
-
-        // =====================================================================
-        // Rute modul terjadwal Wave 4 (akses Staf Desa & Kepala Desa)
-        // =====================================================================
-        Route::get('/pengaduan', [ModulePlaceholderController::class, 'show'])
-            ->defaults('judul', 'Pengaduan Masyarakat')
-            ->defaults('gelombang', 'Wave 4')
-            ->defaults('deskripsi', 'Pengelolaan pengaduan warga, disposisi lapangan ke RT/Kepala Dusun, dan pemantauan bukti penyelesaian akan diaktifkan pada Wave 4.')
-            ->name('pengaduan.index');
-
-        Route::get('/informasi-publik', [ModulePlaceholderController::class, 'show'])
-            ->defaults('judul', 'Informasi Publik')
-            ->defaults('gelombang', 'Wave 4')
-            ->defaults('deskripsi', 'Pengelolaan profil desa, berita, pengumuman, dan agenda kegiatan publik akan diaktifkan pada Wave 4.')
-            ->name('informasi.index');
-
-        Route::get('/anggaran-desa', [ModulePlaceholderController::class, 'show'])
-            ->defaults('judul', 'Transparansi APBDes')
-            ->defaults('gelombang', 'Wave 4')
-            ->defaults('deskripsi', 'Pengelolaan pos pendapatan, belanja, dan realisasi APBDes per tahun anggaran akan diaktifkan pada Wave 4.')
-            ->name('anggaran.index');
-
-        Route::get('/laporan', [ModulePlaceholderController::class, 'show'])
-            ->defaults('judul', 'Laporan PDF')
-            ->defaults('gelombang', 'Wave 4')
-            ->defaults('deskripsi', 'Rekapitulasi laporan pelayanan persuratan dan pengaduan siap cetak PDF akan diaktifkan pada Wave 4.')
-            ->name('laporan.index');
     });

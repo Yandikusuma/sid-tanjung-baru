@@ -172,6 +172,32 @@ function initFormSubmitStates() {
     });
 }
 
+function initPanelTabs() {
+    document.querySelectorAll('[data-panel-tabs]').forEach((container) => {
+        const buttons = container.querySelectorAll('[data-tab-target]');
+        const panels = container.querySelectorAll('[data-tab-panel]');
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab-target');
+                buttons.forEach((b) => {
+                    const active = b.getAttribute('data-tab-target') === target;
+                    b.setAttribute('aria-selected', active ? 'true' : 'false');
+                    b.classList.toggle('bg-[#FFFDF7]', active);
+                    b.classList.toggle('text-[#222A23]', active);
+                    b.classList.toggle('border', active);
+                    b.classList.toggle('border-[#DED9CB]', active);
+                    b.classList.toggle('text-[#6D7065]', !active);
+                });
+                panels.forEach((panel) => {
+                    const match = panel.getAttribute('data-tab-panel') === target;
+                    panel.classList.toggle('hidden', !match);
+                });
+            });
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     hydrateIcons();
     initSidebarDrawer();
@@ -180,4 +206,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initConfirmModals();
     initToasts();
     initFormSubmitStates();
+    initPanelTabs();
 });

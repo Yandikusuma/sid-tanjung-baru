@@ -54,6 +54,7 @@
                 [
                     'label' => 'Pengaduan Masyarakat',
                     'route' => 'admin.pengaduan.index',
+                    'pattern' => 'admin.pengaduan.*',
                     'icon' => 'message-square-warning',
                     'badge' => $counts['pengaduan_aktif'],
                     'visible' => true,
@@ -82,6 +83,7 @@
                 [
                     'label' => 'Informasi Publik',
                     'route' => 'admin.informasi.index',
+                    'pattern' => 'admin.informasi.*',
                     'icon' => 'newspaper',
                     'badge' => null,
                     'visible' => true,
@@ -89,6 +91,7 @@
                 [
                     'label' => 'Transparansi APBDes',
                     'route' => 'admin.anggaran.index',
+                    'pattern' => 'admin.anggaran.*',
                     'icon' => 'wallet',
                     'badge' => null,
                     'visible' => true,
@@ -101,6 +104,7 @@
                 [
                     'label' => 'Laporan PDF',
                     'route' => 'admin.laporan.index',
+                    'pattern' => 'admin.laporan.*',
                     'icon' => 'file-bar-chart-2',
                     'badge' => null,
                     'visible' => true,
@@ -108,6 +112,7 @@
                 [
                     'label' => 'Manajemen Pengguna',
                     'route' => 'admin.pengguna.index',
+                    'pattern' => 'admin.pengguna.*',
                     'icon' => 'shield-check',
                     'badge' => null,
                     'visible' => $isKades,
@@ -115,6 +120,7 @@
                 [
                     'label' => 'Log Aktivitas',
                     'route' => 'admin.log-aktivitas.index',
+                    'pattern' => 'admin.log-aktivitas.*',
                     'icon' => 'scroll-text',
                     'badge' => null,
                     'visible' => $isKades,

@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use App\Models\JenisSurat;
+use App\Models\LampiranSurat;
 use App\Models\PengajuanSurat;
 use App\Models\ProfilDesa;
 use App\Models\RiwayatStatusSurat;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SuratService
 {
@@ -164,6 +168,215 @@ class SuratService
                 deskripsi: sprintf('%s menghapus jenis surat %s (%s).', $actor->nama, $nama, $kode),
             );
         });
+    }
+
+    /**
+     * Pengajuan surat baru oleh warga melalui Mobile REST API.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<int, UploadedFile>  $uploadedFiles
+     * @param  array<int, string>  $namaSyarat
+     */
+    public function submitByCitizen(
+        User $citizen,
+        array $data,
+        array $uploadedFiles = [],
+        array $namaSyarat = [],
+        ?string $ip = null,
+    ): PengajuanSurat {
+        if ($citizen->role !== User::ROLE_MASYARAKAT) {
+            throw new AuthorizationException('Hanya akun masyarakat yang dapat mengajukan surat warga.');
+        }
+
+        if ($citizen->penduduk_id === null) {
+            throw new DomainException('Akun Anda belum terhubung dengan data master penduduk. Hubungi Staf Desa Tanjung Baru.');
+        }
+
+        $jenisSurat = JenisSurat::find((int) $data['jenis_surat_id']);
+        if (! $jenisSurat || ! $jenisSurat->aktif) {
+            throw new DomainException('Jenis surat yang dipilih tidak ditemukan atau sedang tidak aktif.');
+        }
+
+        return DB::transaction(function () use ($citizen, $jenisSurat, $data, $uploadedFiles, $namaSyarat, $ip): PengajuanSurat {
+            $kodePengajuan = $this->generateUniqueKodePengajuan();
+            $dataIsian = is_array($data['data_isian'] ?? null) ? $data['data_isian'] : [];
+
+            $surat = PengajuanSurat::create([
+                'kode_pengajuan' => $kodePengajuan,
+                'user_id' => $citizen->id,
+                'penduduk_id' => $citizen->penduduk_id,
+                'jenis_surat_id' => $jenisSurat->id,
+                'keperluan' => trim((string) $data['keperluan']),
+                'data_isian' => $dataIsian,
+                'status' => PengajuanSurat::STATUS_MENUNGGU_VERIFIKASI,
+            ]);
+
+            $this->storeAttachments($surat, $citizen, $uploadedFiles, $namaSyarat);
+
+            RiwayatStatusSurat::create([
+                'pengajuan_surat_id' => $surat->id,
+                'status_lama' => null,
+                'status_baru' => PengajuanSurat::STATUS_MENUNGGU_VERIFIKASI,
+                'catatan' => 'Pengajuan surat dikirim oleh warga melalui aplikasi mobile.',
+                'aktor_id' => $citizen->id,
+                'created_at' => now(),
+            ]);
+
+            $this->notifikasiService->notifyRole(
+                role: User::ROLE_STAF_DESA,
+                judul: 'Pengajuan Surat Baru Masuk',
+                pesan: sprintf(
+                    'Pengajuan %s (%s) dari %s menunggu verifikasi administrasi.',
+                    $surat->kode_pengajuan,
+                    $jenisSurat->nama,
+                    $citizen->nama
+                ),
+                tipe: 'surat_baru',
+                referensiId: $surat->id,
+                referensiTipe: 'pengajuan_surat',
+            );
+
+            $this->auditLogService->record(
+                userId: $citizen->id,
+                aktivitas: 'surat.diajukan',
+                modul: 'pengajuan_surat',
+                referensiId: $surat->id,
+                ipAddress: $ip,
+                deskripsi: sprintf('%s mengajukan %s (%s).', $citizen->nama, $jenisSurat->nama, $surat->kode_pengajuan),
+            );
+
+            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'lampiran', 'riwayatStatus.aktor']);
+        });
+    }
+
+    /**
+     * Kirim ulang perbaikan berkas oleh warga saat status perlu_perbaikan.
+     *
+     * @param  array<string, mixed>|null  $dataIsian
+     * @param  array<int, UploadedFile>  $uploadedFiles
+     * @param  array<int, string>  $namaSyarat
+     */
+    public function submitRepairByCitizen(
+        PengajuanSurat $surat,
+        User $citizen,
+        ?string $keperluan = null,
+        ?array $dataIsian = null,
+        array $uploadedFiles = [],
+        array $namaSyarat = [],
+        ?string $ip = null,
+    ): PengajuanSurat {
+        if ((int) $surat->user_id !== (int) $citizen->id) {
+            throw new AuthorizationException('Anda tidak berhak mengubah pengajuan surat milik warga lain.');
+        }
+
+        if ($surat->status !== PengajuanSurat::STATUS_PERLU_PERBAIKAN) {
+            throw new DomainException('Pengajuan surat hanya dapat diperbaiki apabila berstatus Perlu Perbaikan.');
+        }
+
+        return DB::transaction(function () use ($surat, $citizen, $keperluan, $dataIsian, $uploadedFiles, $namaSyarat, $ip): PengajuanSurat {
+            $statusLama = $surat->status;
+            $updatePayload = [
+                'status' => PengajuanSurat::STATUS_MENUNGGU_VERIFIKASI,
+            ];
+
+            if ($keperluan !== null && trim($keperluan) !== '') {
+                $updatePayload['keperluan'] = trim($keperluan);
+            }
+
+            if ($dataIsian !== null) {
+                $updatePayload['data_isian'] = array_merge(
+                    is_array($surat->data_isian) ? $surat->data_isian : [],
+                    $dataIsian
+                );
+            }
+
+            $surat->update($updatePayload);
+
+            $this->storeAttachments($surat, $citizen, $uploadedFiles, $namaSyarat);
+
+            RiwayatStatusSurat::create([
+                'pengajuan_surat_id' => $surat->id,
+                'status_lama' => $statusLama,
+                'status_baru' => PengajuanSurat::STATUS_MENUNGGU_VERIFIKASI,
+                'catatan' => 'Warga mengirimkan perbaikan data/berkas pengajuan surat.',
+                'aktor_id' => $citizen->id,
+                'created_at' => now(),
+            ]);
+
+            $surat->loadMissing('jenisSurat');
+            $this->notifikasiService->notifyRole(
+                role: User::ROLE_STAF_DESA,
+                judul: 'Perbaikan Surat Dikirim Ulang',
+                pesan: sprintf(
+                    'Warga %s mengirim ulang perbaikan berkas untuk pengajuan %s (%s).',
+                    $citizen->nama,
+                    $surat->kode_pengajuan,
+                    $surat->jenisSurat?->nama ?? 'Surat Desa'
+                ),
+                tipe: 'surat_perbaikan_masuk',
+                referensiId: $surat->id,
+                referensiTipe: 'pengajuan_surat',
+            );
+
+            $this->auditLogService->record(
+                userId: $citizen->id,
+                aktivitas: 'surat.perbaikan_dikirim',
+                modul: 'pengajuan_surat',
+                referensiId: $surat->id,
+                ipAddress: $ip,
+                deskripsi: sprintf('%s mengirim ulang perbaikan untuk surat %s.', $citizen->nama, $surat->kode_pengajuan),
+            );
+
+            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
+        });
+    }
+
+    /**
+     * Simpan berkas lampiran warga ke storage/app/private/lampiran_surat/.
+     *
+     * @param  array<int, UploadedFile>  $uploadedFiles
+     * @param  array<int, string>  $namaSyarat
+     */
+    private function storeAttachments(PengajuanSurat $surat, User $citizen, array $uploadedFiles, array $namaSyarat): void
+    {
+        foreach ($uploadedFiles as $index => $file) {
+            if (! $file instanceof UploadedFile) {
+                continue;
+            }
+
+            $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'bin');
+            $storedName = Str::uuid()->toString().'.'.$extension;
+            Storage::disk('local')->putFileAs('lampiran_surat', $file, $storedName);
+
+            $label = isset($namaSyarat[$index]) && trim((string) $namaSyarat[$index]) !== ''
+                ? trim((string) $namaSyarat[$index])
+                : 'Lampiran Pendukung '.($index + 1);
+
+            LampiranSurat::create([
+                'pengajuan_surat_id' => $surat->id,
+                'nama_syarat' => Str::limit($label, 120, ''),
+                'nama_file_asli' => Str::limit(basename($file->getClientOriginalName()), 255, ''),
+                'file_path' => 'lampiran_surat/'.$storedName,
+                'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                'ukuran_byte' => (int) ($file->getSize() ?: 0),
+                'uploaded_by' => $citizen->id,
+            ]);
+        }
+    }
+
+    private function generateUniqueKodePengajuan(): string
+    {
+        $year = now()->format('Y');
+        $prefix = "REQ-{$year}-";
+        $seq = PengajuanSurat::where('kode_pengajuan', 'like', $prefix.'%')->lockForUpdate()->count() + 1;
+
+        while (true) {
+            $candidate = $prefix.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+            if (! PengajuanSurat::where('kode_pengajuan', $candidate)->exists()) {
+                return $candidate;
+            }
+            $seq++;
+        }
     }
 
     /**

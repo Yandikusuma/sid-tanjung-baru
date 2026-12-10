@@ -25,129 +25,118 @@ Seluruh komunikasi Aplikasi Mobile Flutter dan verifikasi publik terhadap backen
   }
 }
 ```
-*(Objek `meta` bersifat opsional dan disertakan pada endpoint daftar berpaginasi atau ringkasan seperti APBDes dan notifikasi.)*
+*(Objek `meta` disertakan pada endpoint daftar berpaginasi atau ringkasan seperti disposisi RT/Kadus.)*
 
 ### Format Respons Gagal / Validasi
 ```json
 {
   "success": false,
-  "message": "Validasi data gagal.",
+  "message": "Data masukan tidak valid.",
   "errors": {
-    "nik": ["NIK tidak ditemukan pada data kependudukan Desa Tanjung Baru."]
+    "nik": ["NIK harus tepat 16 digit angka."]
   }
 }
 ```
 
-### Kode Status HTTP Standar
-- `200 OK` — Permintaan baca/ubah berhasil
-- `201 Created` — Data baru berhasil dibuat
-- `401 Unauthorized` — Token tidak ada, tidak valid, atau kedaluwarsa
-- `403 Forbidden` — Role tidak sesuai, akun belum aktif/nonaktif, atau melanggar batas kepemilikan data
-- `404 Not Found` — Data tidak ditemukan
+### Kode Status HTTP & Rate Limiting
+- `200 OK` / `201 Created` — Permintaan berhasil
+- `401 Unauthorized` — Token tidak ada, tidak valid, atau kedaluwarsa (JSON, tanpa HTML redirect)
+- `403 Forbidden` — Role tidak sesuai, akun `menunggu`/`nonaktif`, atau melanggar kepemilikan/penugasan data
+- `404 Not Found` — Data tidak ditemukan atau masih berstatus `draft`
 - `422 Unprocessable Entity` — Validasi input atau pelanggaran state machine
-- `429 Too Many Requests` — Melewati batas rate limiting
+- `429 Too Many Requests` — Melewati batas rate limiting (`api-auth`: `5/menit`, `api-verify`: `30/menit`, `api-general`: `60/menit`)
 
 ---
 
 ## 2. Daftar Endpoint `/api/v1/*`
 
-### A. Auth & Profil
+### A. Health Check & Tes Koneksi Server
+
+| Method | Endpoint | Akses | Deskripsi |
+|---|---|---|---|
+| `GET` | `/api/v1/health` | Publik | Mengembalikan status `ok`, `app_name`, `timezone` (`Asia/Jakarta`), dan `server_time` untuk fitur "Tes Koneksi Server" di Flutter. |
+
+---
+
+### B. Auth & Profil (`UC-01`, `UC-02`, `UC-03`)
 
 | Method | Endpoint | Akses | Deskripsi & Payload Ringkas |
 |---|---|---|---|
-| `POST` | `/api/v1/auth/register` | Publik (Rate-limited) | Registrasi warga (`nik`, `nama`, `email`, `no_hp`, `password`, `password_confirmation`). Mencocokkan NIK ke `penduduk`; status awal `menunggu`. |
-| `POST` | `/api/v1/auth/login` | Publik (Rate-limited) | Login dengan `login` (email atau NIK), `password`, `device_name`. Menolak akun `menunggu`/`nonaktif` dan role web (`staf_desa`/`kepala_desa`) pada klien mobile. Mengembalikan `token` + objek `user` (termasuk `role`, `wilayah_rt`, `wilayah_dusun`). |
-| `POST` | `/api/v1/auth/logout` | `auth:sanctum` | Mencabut token Sanctum aktif saat ini. |
-| `GET` | `/api/v1/auth/me` | `auth:sanctum` | Mengembalikan data akun & ringkasan profil penduduk milik pengguna aktif. |
-| `PUT` | `/api/v1/profile` | `auth:sanctum` | Memperbarui `nama`, `email`, `no_hp` pengguna aktif. |
-| `PUT` | `/api/v1/password` | `auth:sanctum` | Mengubah kata sandi (`current_password`, `password`, `password_confirmation`). |
+| `POST` | `/api/v1/auth/register` | Publik (`api-auth` 5/min) | Registrasi warga (`nik` 16 digit, `nama`, `email`, `no_hp`, `password`, `password_confirmation`). Membuat `role = masyarakat`, `status_akun = menunggu`, auto-link `penduduk_id` bila NIK cocok, dan menotifikasi `staf_desa`. |
+| `POST` | `/api/v1/auth/login` | Publik (`api-auth` 5/min) | Login dengan `identifier` (email atau NIK 16 digit; mendukung alias `email`/`login`), `password`, `device_name`. Menolak `staf_desa`/`kepala_desa` (`403`) dan akun `menunggu`/`nonaktif` (`403`). Mengembalikan `token`, `token_type`, dan `user` (termasuk `penduduk`). |
+| `POST` | `/api/v1/auth/logout` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mencabut token Sanctum aktif saat ini dan mencatat audit log. |
+| `GET` | `/api/v1/auth/me` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengembalikan objek `user` (beserta ringkasan `penduduk`) dan `unread_notifications_count`. |
+| `PUT` | `/api/v1/auth/profile` *(alias `/api/v1/profile`)* | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Memperbarui `nama` dan `no_hp` pengguna aktif (tidak menerima `role`/`status_akun`). |
+| `PUT` | `/api/v1/auth/password` *(alias `/api/v1/password`)* | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengubah kata sandi (`current_password`, `password`, `password_confirmation`). |
 
 ---
 
-### B. Profil Desa & Informasi Publik
+### C. Verifikasi Keaslian Dokumen QR (Publik — `UC-09`)
 
 | Method | Endpoint | Akses | Deskripsi |
 |---|---|---|---|
-| `GET` | `/api/v1/profil-desa` | Publik / Auth | Mengembalikan profil lengkap Desa Tanjung Baru (visi, misi, alamat, jam pelayanan, kepala desa, batas wilayah). |
-| `GET` | `/api/v1/informasi-publik` | Publik / Auth | Daftar artikel berstatus `terbit` dengan paginasi. Query opsional: `?kategori=berita|pengumuman|agenda|layanan&q=<kata_kunci>&page=1`. |
-| `GET` | `/api/v1/informasi-publik/{slug}` | Publik / Auth | Detail artikel informasi publik berdasarkan `slug`. |
+| `GET` | `/api/v1/verifikasi-dokumen/{kode}` | Publik (`api-verify` 30/min) | Memverifikasi keaslian dokumen berdasarkan `SIDTB:{qr_token}`, UUID `qr_token`, atau `kode_cetak` (`TB-XXXXXX` / 6 karakter). Mengembalikan status valid/tidak valid dengan `nik_masked` (`1505********0003`) dan `nama_pemohon_masked` (`B*** S******`). |
 
 ---
 
-### C. Transparansi APBDes
+### D. Profil Desa & Informasi Publik (`UC-04`)
 
 | Method | Endpoint | Akses | Deskripsi |
 |---|---|---|---|
-| `GET` | `/api/v1/anggaran-desa?tahun=2026` | Publik / Auth | Mengembalikan daftar rincian pos APBDes pada `tahun` diminta (default tahun terbaru tersedia), daftar `tahun_tersedia`, serta ringkasan `meta` (`total_pendapatan`, `total_belanja`, `total_pembiayaan`, `total_realisasi`, `persentase_serapan`). |
+| `GET` | `/api/v1/profil-desa` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengembalikan profil lengkap Desa Tanjung Baru (visi, misi, alamat, jam pelayanan, kepala desa, batas wilayah). |
+| `GET` | `/api/v1/informasi-publik` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Daftar artikel berstatus `terbit` dengan paginasi. Query: `?jenis=berita|pengumuman|kegiatan&search=&per_page=` (termasuk `gambar_url` mengarah ke `/media/informasi/{id}`). |
+| `GET` | `/api/v1/informasi-publik/{slug}` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Detail artikel berstatus `terbit` berdasarkan `slug` (`404` bila masih `draft`). |
 
 ---
 
-### D. Layanan Persuratan (`role: masyarakat`)
+### E. Transparansi APBDes (`UC-05`)
+
+| Method | Endpoint | Akses | Deskripsi |
+|---|---|---|---|
+| `GET` | `/api/v1/anggaran-desa?tahun=2026` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengembalikan `tahun`, `tahun_tersedia`, `summary` (`total_pendapatan_anggaran`, `total_pendapatan_realisasi`, `total_belanja_anggaran`, `total_belanja_realisasi`, `persentase_realisasi`), `per_bidang`, dan rincian `items` yang berstatus `terbit` saja. |
+
+---
+
+### F. Layanan Persuratan Warga (`UC-06`, `UC-07` — Strict `role:masyarakat`)
 
 | Method | Endpoint | Akses | Deskripsi & Field Penting |
 |---|---|---|---|
-| `GET` | `/api/v1/jenis-surat` | `auth:sanctum` | Daftar jenis surat aktif (`SKD`, `SKU`, `SKTM`, `SKBM`, `SPKK`, `SKL`, `SKM`) lengkap dengan `syarat_lampiran` & `skema_form`. |
-| `GET` | `/api/v1/surat` | `auth:sanctum` (`masyarakat`) | Daftar pengajuan surat milik pengguna sendiri. Query opsional: `?status=&page=`. |
-| `POST` | `/api/v1/surat` | `auth:sanctum` (`masyarakat`) | Buat pengajuan baru (`multipart/form-data`): `jenis_surat_id`, `keperluan`, `data_isian` (JSON/array), `lampiran[]`, `nama_syarat[]`. Maks 5 MB per berkas (`jpg`, `png`, `pdf`). |
-| `GET` | `/api/v1/surat/{id}` | `auth:sanctum` (Owner Check) | Detail pengajuan surat: status terkini, `catatan_staf`, `catatan_kades`, `lampiran`, `riwayat_status`, `nomor_surat`, `qr_token`, `qr_payload` (`SIDTB:{qr_token}`), `kode_cetak` (6 karakter), dan flag `pdf_available`. |
-| `POST` | `/api/v1/surat/{id}/perbaikan` | `auth:sanctum` (`masyarakat`, Owner Check) | Kirim ulang perbaikan saat status `perlu_perbaikan` (`multipart/form-data`): pembaruan `keperluan`, `data_isian`, serta penambahan/penggantian lampiran; mengubah status kembali ke `menunggu_verifikasi`. |
-| `GET` | `/api/v1/surat/{id}/pdf` | `auth:sanctum` (Owner Check) | Streaming file PDF surat (`Content-Type: application/pdf`) dari `storage/app/private/` hanya bila status `disetujui`. |
+| `GET` | `/api/v1/jenis-surat` | `auth:sanctum` (`masyarakat`) | Daftar jenis surat aktif lengkap dengan `syarat_lampiran`, `skema_form`, dan `estimasi_hari`. |
+| `GET` | `/api/v1/surat` | `auth:sanctum` (`masyarakat`) | Daftar pengajuan surat milik warga sendiri (filter `?status=&per_page=`, paginasi). |
+| `POST` | `/api/v1/surat` | `auth:sanctum` (`masyarakat`) | Buat pengajuan baru (`multipart/form-data`): `jenis_surat_id`, `keperluan`, `data_isian`, `lampiran[]` (JPG/PNG/PDF maks 5 MB), `nama_syarat[]`. |
+| `GET` | `/api/v1/surat/{surat}` | `auth:sanctum` (`masyarakat`, Owner Check) | Detail pengajuan lengkap dengan `riwayat_status`, `lampiran`, `catatan_staf`, `catatan_kades`, serta bila `disetujui`: `nomor_surat`, `qr_token`, `kode_cetak`, `qr_payload` (`SIDTB:{qr_token}`), `tanggal_terbit`, `pdf_available`, `pdf_url`. |
+| `POST` | `/api/v1/surat/{surat}/perbaikan` | `auth:sanctum` (`masyarakat`, Owner Check) | Kirim ulang perbaikan saat status `perlu_perbaikan` (`multipart/form-data`); mengembalikan status ke `menunggu_verifikasi`. |
+| `GET` | `/api/v1/surat/{surat}/pdf` | `auth:sanctum` (`masyarakat`, Owner Check) | Streaming berkas PDF resmi (`application/pdf`) dari `storage/app/private/surat_pdf/` hanya bila `status === disetujui`. |
+| `GET` | `/api/v1/surat/lampiran/{lampiran}` | `auth:sanctum` (`masyarakat`, Owner Check) | Streaming aman berkas lampiran milik pemohon dari `storage/app/private/lampiran_surat/`. |
 
 ---
 
-### E. Verifikasi Keaslian Dokumen QR (Publik)
+### G. Pengaduan Warga (`UC-08` — Strict `role:masyarakat`)
 
 | Method | Endpoint | Akses | Deskripsi |
 |---|---|---|---|
-| `GET` | `/api/v1/verifikasi-dokumen/{kode}` | Publik (Rate-limited) | Memverifikasi keaslian dokumen berdasarkan `qr_token` (UUID v4), payload utuh `SIDTB:{qr_token}`, atau `kode_cetak` 6 karakter. |
-
-**Contoh Respons `GET /api/v1/verifikasi-dokumen/{kode}` (200 OK)**:
-```json
-{
-  "success": true,
-  "message": "Dokumen resmi terverifikasi valid.",
-  "data": {
-    "valid": true,
-    "status": "disetujui",
-    "nomor_surat": "470/001/SKD/TB/XII/2026",
-    "jenis_surat": "Surat Keterangan Domisili",
-    "nama_pemohon": "Budi S******",
-    "nik_masked": "1505********0001",
-    "tanggal_disetujui": "2026-12-10T09:15:00+07:00",
-    "penandatangan": "Kepala Desa Tanjung Baru",
-    "instansi": "Pemerintah Desa Tanjung Baru, Kec. Bahar Selatan, Kab. Muaro Jambi"
-  }
-}
-```
-*(Tidak pernah mengembalikan NIK penuh, alamat lengkap, atau berkas lampiran KTP/KK.)*
+| `GET` | `/api/v1/pengaduan` | `auth:sanctum` (`masyarakat`) | Daftar pengaduan milik warga sendiri (filter `?status=&kategori=&per_page=`, paginasi). |
+| `POST` | `/api/v1/pengaduan` | `auth:sanctum` (`masyarakat`) | Kirim pengaduan baru (`multipart/form-data`): `kategori`, `judul`, `deskripsi`, `lokasi`, `rt`, `dusun`, `foto_bukti` (opsional, JPG/PNG maks 5 MB). |
+| `GET` | `/api/v1/pengaduan/{pengaduan}` | `auth:sanctum` (`masyarakat`, Owner Check) | Detail pengaduan milik sendiri lengkap dengan kronologi `tanggapan`, petugas ditugaskan, dan URL foto privat terautentikasi. |
 
 ---
 
-### F. Pengaduan Warga (`role: masyarakat`)
+### H. Disposisi & Tindak Lanjut RT / Kepala Dusun (`UC-11` — Strict `role:rt_kadus`)
 
 | Method | Endpoint | Akses | Deskripsi |
 |---|---|---|---|
-| `GET` | `/api/v1/pengaduan` | `auth:sanctum` (`masyarakat`) | Daftar pengaduan milik pengguna sendiri. Query opsional: `?status=&page=`. |
-| `POST` | `/api/v1/pengaduan` | `auth:sanctum` (`masyarakat`) | Kirim pengaduan baru (`multipart/form-data`): `kategori`, `judul`, `deskripsi`, `lokasi`, `rt`, `dusun`, `foto_awal` (opsional, maks 5 MB `jpg`/`png`). |
-| `GET` | `/api/v1/pengaduan/{id}` | `auth:sanctum` (Owner Check) | Detail pengaduan milik sendiri beserta seluruh `tanggapan` dan URL endpoint terautentikasi untuk foto awal & foto bukti penyelesaian. |
+| `GET` | `/api/v1/rt/pengaduan` | `auth:sanctum` (`rt_kadus`) | Daftar disposisi khusus milik `rt_kadus` aktif (`ditugaskan_ke === user.id`), dilengkapi `meta.summary` (`aktif`, `selesai`). |
+| `GET` | `/api/v1/rt/pengaduan/{pengaduan}` | `auth:sanctum` (`rt_kadus`, Assigned Check) | Detail disposisi pengaduan (`403` jika bukan ditugaskan kepadanya). |
+| `POST` | `/api/v1/rt/pengaduan/{pengaduan}/tindak-lanjut` | `auth:sanctum` (`rt_kadus`, Assigned Check) | Tindak lanjut lapangan (`multipart/form-data`): `status` (`diproses` atau `selesai`), `isi_tanggapan` (alias `pesan`), `foto_penyelesaian` (alias `foto_bukti` — **wajib** saat `selesai`, JPG/PNG maks 5 MB). |
 
 ---
 
-### G. Disposisi & Tindak Lanjut RT / Kepala Dusun (`role: rt_kadus`)
+### I. Media Privat Pengaduan & Notifikasi (`UC-10`)
 
 | Method | Endpoint | Akses | Deskripsi |
 |---|---|---|---|
-| `GET` | `/api/v1/rt/pengaduan` | `auth:sanctum` (`rt_kadus`) | Daftar pengaduan yang didisposisikan kepada akun `rt_kadus` aktif (`ditugaskan_ke = auth()->id()`). Query opsional: `?status=didisposisikan|diproses|selesai&page=`. |
-| `POST` | `/api/v1/rt/pengaduan/{id}/tindak-lanjut` | `auth:sanctum` (`rt_kadus`, Assigned Check) | Memperbarui progres tindak lanjut (`multipart/form-data`): `status_tujuan` (`diproses` atau `selesai`), `pesan` (wajib), dan `foto_bukti` (**wajib** saat `status_tujuan = selesai`, maks 5 MB `jpg`/`png`). |
-
----
-
-### H. Notifikasi & Akses Media Privat (`auth:sanctum`)
-
-| Method | Endpoint | Akses | Deskripsi |
-|---|---|---|---|
-| `GET` | `/api/v1/notifikasi` | `auth:sanctum` | Daftar notifikasi milik pengguna sendiri (terbaru di atas) + `meta.unread_count` untuk periodic polling dan `flutter_local_notifications`. |
-| `PATCH` | `/api/v1/notifikasi/{id}/baca` | `auth:sanctum` (Owner Check) | Menandai notifikasi tertentu telah dibaca (`dibaca_at = now()`). |
-| `GET` | `/api/v1/media/pengaduan/{id}/foto` | `auth:sanctum` (Owner / Assigned RT) | Streaming aman foto awal pengaduan dari `storage/app/private/`. |
-| `GET` | `/api/v1/media/tanggapan/{id}/foto` | `auth:sanctum` (Owner / Assigned RT) | Streaming aman foto bukti penyelesaian dari `storage/app/private/`. |
-| `GET` | `/api/v1/media/lampiran/{id}` | `auth:sanctum` (Owner Check) | Streaming aman berkas lampiran surat milik pemohon dari `storage/app/private/`. |
+| `GET` | `/api/v1/pengaduan/{pengaduan}/foto-bukti` | `auth:sanctum` (Pelapor / Assigned `rt_kadus`) | Streaming aman foto bukti awal pengaduan dari `storage/app/private/pengaduan_bukti/` (`403` untuk pihak lain). |
+| `GET` | `/api/v1/pengaduan/tanggapan/{tanggapan}/foto` | `auth:sanctum` (Pelapor / Assigned `rt_kadus`) | Streaming aman foto bukti penyelesaian dari `storage/app/private/pengaduan_bukti/` (`403` untuk pihak lain). |
+| `GET` | `/api/v1/notifikasi` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Daftar notifikasi milik sendiri + `unread_count` + `latest_id`; mendukung incremental polling `?after_id={id}&limit=30` untuk heads-up `flutter_local_notifications`. |
+| `PATCH` | `/api/v1/notifikasi/{notifikasi}/baca` | `auth:sanctum` (Owner Check) | Menandai satu notifikasi telah dibaca (`403` untuk notifikasi milik orang lain). |
+| `PATCH` | `/api/v1/notifikasi/baca-semua` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Menandai seluruh notifikasi pengguna aktif sebagai telah dibaca. |

@@ -6,6 +6,7 @@ use App\Models\Pengaduan;
 use App\Models\TanggapanPengaduan;
 use App\Models\User;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,199 @@ class PengaduanService
         private readonly AuditLogService $auditLogService,
         private readonly NotifikasiService $notifikasiService,
     ) {}
+
+    /**
+     * Kirim pengaduan baru oleh warga melalui Mobile REST API.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function submitByCitizen(
+        User $citizen,
+        array $data,
+        ?UploadedFile $fotoBukti = null,
+        ?string $ip = null,
+    ): Pengaduan {
+        if ($citizen->role !== User::ROLE_MASYARAKAT) {
+            throw new AuthorizationException('Hanya akun masyarakat yang dapat mengirim pengaduan warga.');
+        }
+
+        return DB::transaction(function () use ($citizen, $data, $fotoBukti, $ip): Pengaduan {
+            $kodePengaduan = $this->generateUniqueKodePengaduan();
+            $fotoAwalPath = null;
+
+            if ($fotoBukti !== null) {
+                $extension = strtolower($fotoBukti->guessExtension() ?: $fotoBukti->getClientOriginalExtension() ?: 'jpg');
+                $filename = Str::uuid()->toString().'.'.$extension;
+                Storage::disk('local')->putFileAs('pengaduan_bukti', $fotoBukti, $filename);
+                $fotoAwalPath = 'pengaduan_bukti/'.$filename;
+            }
+
+            $citizen->loadMissing('penduduk');
+
+            $pengaduan = Pengaduan::create([
+                'kode_pengaduan' => $kodePengaduan,
+                'user_id' => $citizen->id,
+                'kategori' => trim((string) $data['kategori']),
+                'judul' => trim((string) $data['judul']),
+                'deskripsi' => trim((string) $data['deskripsi']),
+                'lokasi' => trim((string) $data['lokasi']),
+                'rt' => ! empty($data['rt']) ? trim((string) $data['rt']) : ($citizen->penduduk?->rt ?? $citizen->wilayah_rt),
+                'dusun' => ! empty($data['dusun']) ? trim((string) $data['dusun']) : ($citizen->penduduk?->dusun ?? $citizen->wilayah_dusun),
+                'foto_awal_path' => $fotoAwalPath,
+                'status' => Pengaduan::STATUS_BARU,
+            ]);
+
+            $this->notifikasiService->notifyRole(
+                role: User::ROLE_STAF_DESA,
+                judul: 'Pengaduan Warga Baru Masuk',
+                pesan: sprintf(
+                    'Tiket %s (%s) dari %s di %s menunggu penanganan atau disposisi.',
+                    $pengaduan->kode_pengaduan,
+                    $pengaduan->judul,
+                    $citizen->nama,
+                    $pengaduan->lokasi
+                ),
+                tipe: 'pengaduan_baru',
+                referensiId: $pengaduan->id,
+                referensiTipe: 'pengaduan',
+            );
+
+            $this->auditLogService->record(
+                userId: $citizen->id,
+                aktivitas: 'pengaduan.dibuat',
+                modul: 'pengaduan',
+                referensiId: $pengaduan->id,
+                ipAddress: $ip,
+                deskripsi: sprintf('%s mengirim pengaduan %s (%s).', $citizen->nama, $pengaduan->kode_pengaduan, $pengaduan->judul),
+            );
+
+            return $pengaduan->fresh(['pelapor', 'petugasDitugaskan', 'tanggapan.user']);
+        });
+    }
+
+    /**
+     * Tindak lanjut lapangan oleh RT / Kepala Dusun terhadap pengaduan yang didisposisikan.
+     */
+    public function followUpByRtKadus(
+        Pengaduan $pengaduan,
+        User $rtKadus,
+        string $status,
+        string $isiTanggapan,
+        ?UploadedFile $fotoPenyelesaian = null,
+        ?string $ip = null,
+    ): Pengaduan {
+        if ($rtKadus->role !== User::ROLE_RT_KADUS) {
+            throw new AuthorizationException('Hanya akun RT / Kepala Dusun yang dapat menjalankan tindak lanjut disposisi.');
+        }
+
+        if ((int) $pengaduan->ditugaskan_ke !== (int) $rtKadus->id) {
+            throw new AuthorizationException('Pengaduan ini tidak didisposisikan kepada akun Anda.');
+        }
+
+        if (in_array($pengaduan->status, [Pengaduan::STATUS_SELESAI, Pengaduan::STATUS_DITOLAK], true)) {
+            throw new DomainException('Pengaduan ini sudah berstatus final dan tidak dapat diperbarui lagi.');
+        }
+
+        if (! in_array($status, [Pengaduan::STATUS_DIPROSES, Pengaduan::STATUS_SELESAI], true)) {
+            throw new DomainException('Status tindak lanjut RT/Kepala Dusun hanya boleh Diproses atau Selesai.');
+        }
+
+        $cleanMessage = trim($isiTanggapan);
+        if ($cleanMessage === '') {
+            throw new DomainException('Catatan laporan tindak lanjut lapangan wajib diisi.');
+        }
+
+        if ($status === Pengaduan::STATUS_SELESAI && $fotoPenyelesaian === null) {
+            throw new DomainException('Foto bukti penyelesaian lapangan wajib diunggah saat menandai pengaduan selesai.');
+        }
+
+        return DB::transaction(function () use ($pengaduan, $rtKadus, $status, $cleanMessage, $fotoPenyelesaian, $ip): Pengaduan {
+            $storedPath = null;
+
+            if ($fotoPenyelesaian !== null) {
+                $extension = strtolower($fotoPenyelesaian->guessExtension() ?: $fotoPenyelesaian->getClientOriginalExtension() ?: 'jpg');
+                $filename = Str::uuid()->toString().'.'.$extension;
+                Storage::disk('local')->putFileAs('pengaduan_bukti', $fotoPenyelesaian, $filename);
+                $storedPath = 'pengaduan_bukti/'.$filename;
+            }
+
+            $updatePayload = ['status' => $status];
+            if ($status === Pengaduan::STATUS_SELESAI) {
+                $updatePayload['selesai_at'] = now();
+            }
+
+            $pengaduan->update($updatePayload);
+
+            TanggapanPengaduan::create([
+                'pengaduan_id' => $pengaduan->id,
+                'user_id' => $rtKadus->id,
+                'status_tujuan' => $status,
+                'pesan' => $cleanMessage,
+                'foto_penyelesaian_path' => $storedPath,
+            ]);
+
+            $judulWarga = $status === Pengaduan::STATUS_SELESAI
+                ? 'Pengaduan Diselesaikan Petugas Wilayah'
+                : 'Pengaduan Sedang Ditindaklanjuti di Lapangan';
+
+            $this->notifikasiService->send(
+                userId: $pengaduan->user_id,
+                judul: $judulWarga,
+                pesan: sprintf(
+                    'Pengaduan %s (%s) diperbarui oleh %s menjadi %s: %s',
+                    $pengaduan->kode_pengaduan,
+                    $pengaduan->judul,
+                    $rtKadus->nama,
+                    strtoupper($status),
+                    $cleanMessage
+                ),
+                tipe: 'pengaduan_status',
+                referensiId: $pengaduan->id,
+                referensiTipe: 'pengaduan',
+            );
+
+            $this->notifikasiService->notifyRole(
+                role: User::ROLE_STAF_DESA,
+                judul: 'Laporan Tindak Lanjut RT/Kadus',
+                pesan: sprintf(
+                    '%s memperbarui disposisi %s menjadi %s: %s',
+                    $rtKadus->nama,
+                    $pengaduan->kode_pengaduan,
+                    strtoupper($status),
+                    $cleanMessage
+                ),
+                tipe: 'disposisi_update',
+                referensiId: $pengaduan->id,
+                referensiTipe: 'pengaduan',
+            );
+
+            $this->auditLogService->record(
+                userId: $rtKadus->id,
+                aktivitas: 'pengaduan.tindak_lanjut_rt',
+                modul: 'pengaduan',
+                referensiId: $pengaduan->id,
+                ipAddress: $ip,
+                deskripsi: sprintf('%s menindaklanjuti disposisi %s ke status %s.', $rtKadus->nama, $pengaduan->kode_pengaduan, $status),
+            );
+
+            return $pengaduan->fresh(['pelapor', 'petugasDitugaskan', 'pendisposisi', 'tanggapan.user']);
+        });
+    }
+
+    private function generateUniqueKodePengaduan(): string
+    {
+        $year = now()->format('Y');
+        $prefix = "ADU-{$year}-";
+        $seq = Pengaduan::where('kode_pengaduan', 'like', $prefix.'%')->lockForUpdate()->count() + 1;
+
+        while (true) {
+            $candidate = $prefix.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+            if (! Pengaduan::where('kode_pengaduan', $candidate)->exists()) {
+                return $candidate;
+            }
+            $seq++;
+        }
+    }
 
     /**
      * Disposisikan pengaduan warga kepada RT / Kepala Dusun yang aktif.

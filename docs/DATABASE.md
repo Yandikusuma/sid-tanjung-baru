@@ -75,6 +75,7 @@ Akun autentikasi untuk seluruh 4 role (`masyarakat`, `rt_kadus`, `staf_desa`, `k
 | `catatan_verifikasi` | `TEXT` | `NULL` | Catatan staf saat aktivasi/nonaktif |
 | `verified_by` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Staf pemverifikasi |
 | `verified_at` | `TIMESTAMP` | `NULL` | Waktu verifikasi |
+| `last_login_at` | `TIMESTAMP` | `NULL` | Waktu login terakhir pengguna |
 | `remember_token` | `VARCHAR(100)` | `NULL` | Token remember sesi web |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
 

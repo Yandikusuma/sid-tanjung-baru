@@ -53,6 +53,7 @@ class User extends Authenticatable
         'catatan_verifikasi',
         'verified_by',
         'verified_at',
+        'last_login_at',
     ];
 
     protected $hidden = [
@@ -63,6 +64,7 @@ class User extends Authenticatable
     protected $casts = [
         'password' => 'hashed',
         'verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
     ];
 
     public function penduduk(): BelongsTo

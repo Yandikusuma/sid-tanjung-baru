@@ -614,51 +614,54 @@ class _SuratDetailScreenState extends State<SuratDetailScreen> {
                 )
               else
                 ...s.lampiran.map(
-                  (item) => Container(
-                    margin: const EdgeInsets.only(top: AppSpacing.sm),
-                    decoration: BoxDecoration(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Material(
                       color: AppColors.background,
-                      borderRadius: AppRadii.smRadius,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: ListTile(
-                      dense: true,
-                      leading: Icon(
-                        item.isImage
-                            ? LucideIcons.image
-                            : LucideIcons.fileText,
-                        size: 18,
-                        color: AppColors.primary,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.smRadius,
+                        side: BorderSide(color: AppColors.border, width: 1),
                       ),
-                      title: Text(
-                        item.namaSyarat,
-                        style: AppTypography.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        '${item.namaFileAsli} • ${AppFormatters.fileSize(item.ukuranByte)}',
-                        style: AppTypography.tabular(AppTypography.caption),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: _openingAttachmentId == item.id
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(
+                          item.isImage
+                              ? LucideIcons.image
+                              : LucideIcons.fileText,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        title: Text(
+                          item.namaSyarat,
+                          style: AppTypography.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          '${item.namaFileAsli} • ${AppFormatters.fileSize(item.ukuranByte)}',
+                          style: AppTypography.tabular(AppTypography.caption),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: _openingAttachmentId == item.id
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : const Icon(
+                                LucideIcons.externalLink,
+                                size: 16,
                                 color: AppColors.primary,
                               ),
-                            )
-                          : const Icon(
-                              LucideIcons.externalLink,
-                              size: 16,
-                              color: AppColors.primary,
-                            ),
-                      onTap: _openingAttachmentId != null
-                          ? null
-                          : () => _openAttachment(item),
+                        onTap: _openingAttachmentId != null
+                            ? null
+                            : () => _openAttachment(item),
+                      ),
                     ),
                   ),
                 ),

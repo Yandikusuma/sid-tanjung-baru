@@ -16,7 +16,7 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 | **Wave 5** | Centralized REST API `/api/v1/*` (Laravel Sanctum Bearer Token, Envelope JSON & Exception Handling, Rate Limiting, Perluasan Shared Services, 7 API Resources, 8 FormRequests, 8 Controllers mencakup Auth, Informasi Publik, APBDes, Surat + Perbaikan + PDF, Verifikasi QR, Pengaduan, Disposisi RT/Kadus, Notifikasi Polling, & Media Privat) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 6A** | Fondasi Aplikasi Mobile Android Flutter (`mobile/`): Setup Flutter `3.50.2` / Dart `3.14.2`, Bundel Lokal `Plus Jakarta Sans` & `Lucide Icons`, Sistem Desain `Premium Natural x Modern Fresh`, Pengaturan Server Lokal (`base_url` + tes `/api/v1/health`), `ApiClient` Sanctum + `flutter_secure_storage`, Auth/Registrasi/Profil (`UC-01`–`UC-03`), Verifikasi QR Publik (`UC-09`), & Adaptive 2-Role Shells (`CitizenShell` & `RtKadusShell`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 6B** | Modul Fitur Lengkap Aplikasi Mobile Android (`mobile/`): Media Terautentikasi & Pengunduh PDF Privat, Local Heads-Up Notifications + Polling `?after_id=` (`UC-10`), Informasi Publik & Profil Desa (`UC-04`), Transparansi APBDes (`UC-05`), Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat (`UC-06`, `UC-07`), Pengaduan Masyarakat (`UC-08`), & Disposisi + Tindak Lanjut Lapangan RT/Kepala Dusun (`UC-11`) | **Selesai (Completed)** | 2026-12-10 |
-| **Wave 7** | Mobile Polling Notifikasi + `flutter_local_notifications`, Pengujian Otomatis (Laravel Feature/Unit + Flutter Analyze/Test), & Eksekusi Matriks Black Box (`BB-01`–`BB-10`) | Menunggu (Pending) | — |
+| **Wave 7** | Pengujian Integrasi End-to-End (`BB-01`–`BB-10`), Audit Keamanan & Hardening (Draft Cover Isolation, Upload MIME/5MB, IDOR, Error Hygiene), Polish UI/UX Responsif Web + Mobile (`360×640 @ 1.2x`), & Pembaruan `docs/TESTING.md` | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 8** | Skrip Portable Local Setup (`scripts/`), Finalisasi Panduan Setup `README.md`, Verifikasi Seed Demo, Audit Keamanan & Kebersihan Repo, Kesiapan Demo Sidang | Menunggu (Pending) | — |
 
 ---
@@ -82,7 +82,26 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
   - `flutter build apk --debug`: **Sukses** (`mobile/build/app/outputs/flutter-apk/app-debug.apk`, 41,5 detik).
   - `backend/` 100% tidak tersentuh; zero placeholder Wave 6B tersisa; zero tautan CDN eksternal.
 
+### Wave 7 — Selesai (2026-12-10)
+- **Pengujian End-to-End & Keamanan Backend (`backend/tests/Feature/Wave7EndToEndAndSecurityTest.php`)**:
+  - Memverifikasi seluruh skenario lintas platform Web Admin + Mobile REST API untuk **`BB-01` s.d. `BB-10`** (registrasi & aktivasi akun, isolasi auth & RBAC 4 peran + pencabutan token, isolasi draf Informasi Publik & akurasi APBDes, siklus penuh surat + perbaikan + persetujuan Kades + PDF privat + Cetak Cepat QR + verifikasi publik termasking, pengaduan + disposisi + tindak lanjut RT/Kadus + penanganan langsung staf, polling notifikasi `?after_id=`, serta laporan PDF 3 kategori & audit trail).
+  - Menambahkan uji penolakan berkas berbahaya (`.php`, `.exe`, `.html`, > 5 MB) pada Web & API serta error hygiene JSON saat `APP_DEBUG=false`.
+- **Hardening Keamanan & Polish UI/UX**:
+  - `InformasiPublikController::streamCover`: menutup akses publik ke gambar sampul artikel `draft`/`arsip` (`404` untuk publik/warga, hanya boleh dipratinjau `staf_desa`/`kepala_desa`).
+  - `AppStatusBadge`: membungkus label dengan `Flexible` + `TextOverflow.ellipsis` agar bebas overflow pada skala font `1.2x`.
+  - `SuratDetailScreen`: mengganti pembungkus `ListTile` lampiran menjadi `Material` agar sesuai aturan `material_ui` Flutter `3.50.2`.
+  - `NotificationsScreen`: mengubah baris header menjadi `Wrap` untuk layar ringkas `360×640` skala `1.2x`.
+- **Audit UI Mobile (`mobile/test/wave7_ui_audit_test.dart`)**:
+  - Menambahkan 6 widget test responsivitas layar `360×640` (`TextScaler.linear(1.2)`) dan skenario offline/error + `Coba Lagi`.
+- **Hasil Verifikasi Penuh & Dokumentasi**:
+  - Backend PHPUnit (Wave 1–7): **42/42 tests PASS (891 assertions)**.
+  - Backend Vite Build (`npm run build`): **Sukses** (`1.36s`, 0 error).
+  - Mobile `flutter analyze`: **No issues found!**.
+  - Mobile `flutter test` (Wave 6A + 6B + 7): **19/19 tests PASS**.
+  - Mobile `flutter build apk --debug`: **Sukses** (`17.8s`).
+  - Memperbarui matriks `BB-01`–`BB-10`, hasil audit keamanan, dan daftar periksa demo sidang di `docs/TESTING.md`.
+
 ---
 
 ## Langkah Berikutnya
-- **Wave 7**: Pengujian integrasi menyeluruh (Laravel Feature/Unit + Flutter Analyze/Test + verifikasi end-to-end API/Emulator) serta eksekusi & dokumentasi Matriks Black Box (`BB-01`–`BB-10`) di `docs/TESTING.md`.
+- **Wave 8**: Skrip Portable Local Setup (`scripts/`), finalisasi panduan setup `README.md`, verifikasi seed demo, build APK rilis/demo, audit akhir kebersihan repositori, dan kesiapan demo sidang skripsi.

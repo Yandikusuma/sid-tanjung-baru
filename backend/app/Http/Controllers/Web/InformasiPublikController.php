@@ -139,15 +139,24 @@ class InformasiPublikController extends Controller
             ->with('toast_success', 'Profil Resmi Desa Tanjung Baru berhasil diperbarui.');
     }
 
-    public function streamCover(InformasiPublik $informasi): StreamedResponse
+    public function streamCover(Request $request, InformasiPublik $informasi): StreamedResponse
     {
+        $isPublished = $informasi->status === 'terbit';
+
+        if (! $isPublished) {
+            $user = $request->user();
+            if (! $user || ! in_array($user->role, [User::ROLE_STAF_DESA, User::ROLE_KEPALA_DESA], true)) {
+                abort(404, 'Gambar sampul informasi publik tidak ditemukan.');
+            }
+        }
+
         if (empty($informasi->gambar_path) || ! Storage::disk('public')->exists($informasi->gambar_path)) {
             abort(404, 'Gambar sampul informasi publik tidak ditemukan.');
         }
 
         return Storage::disk('public')->response($informasi->gambar_path, basename($informasi->gambar_path), [
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, max-age=3600',
+            'Cache-Control' => $isPublished ? 'public, max-age=3600' : 'private, no-store',
         ]);
     }
 }

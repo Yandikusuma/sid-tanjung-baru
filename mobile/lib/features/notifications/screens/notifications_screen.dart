@@ -137,24 +137,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
           if (widget.embedded) ...<Widget>[
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
               children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Text(
-                        'Pemberitahuan Masuk',
-                        style: AppTypography.sectionTitle,
-                      ),
-                      Text(
-                        provider.unreadCount > 0
-                            ? '${provider.unreadCount} notifikasi belum dibaca'
-                            : 'Semua notifikasi sudah dibaca',
-                        style: AppTypography.caption,
-                      ),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Text(
+                      'Pemberitahuan Masuk',
+                      style: AppTypography.sectionTitle,
+                    ),
+                    Text(
+                      provider.unreadCount > 0
+                          ? '${provider.unreadCount} notifikasi belum dibaca'
+                          : 'Semua notifikasi sudah dibaca',
+                      style: AppTypography.caption,
+                    ),
+                  ],
                 ),
                 if (provider.unreadCount > 0)
                   TextButton.icon(

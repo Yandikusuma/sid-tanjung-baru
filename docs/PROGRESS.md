@@ -14,7 +14,8 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 | **Wave 3** | Layanan Persuratan End-to-End & Master Data Web: Shared Services (`NotifikasiService`, `PendudukService`, `QrVerificationService`, `SuratService`), Data Penduduk & Verifikasi Akun (`UC-13`), Master Jenis Surat (`UC-14`), Pengajuan Surat & Cetak Cepat QR (`UC-15`), Persetujuan Kepala Desa + DomPDF + QR SVG (`UC-16`), Private File Streaming, & Verifikasi Dokumen Publik (`/verifikasi`, `UC-09`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 4** | Penyelesaian Seluruh Modul Web Admin: Pengaduan & Disposisi RT/Kadus (`UC-17`), Informasi Publik & Profil Resmi Desa (`UC-18`), Transparansi APBDes (`UC-19`), Pusat Laporan PDF 3 Kategori, Manajemen Pengguna & Log Aktivitas Khusus Kepala Desa (`UC-20`), Pembersihan Placeholder & Wiring Penuh Dashboard (`UC-12`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 5** | Centralized REST API `/api/v1/*` (Laravel Sanctum Bearer Token, Envelope JSON & Exception Handling, Rate Limiting, Perluasan Shared Services, 7 API Resources, 8 FormRequests, 8 Controllers mencakup Auth, Informasi Publik, APBDes, Surat + Perbaikan + PDF, Verifikasi QR, Pengaduan, Disposisi RT/Kadus, Notifikasi Polling, & Media Privat) | **Selesai (Completed)** | 2026-12-10 |
-| **Wave 6** | Mobile App Android Flutter (`mobile/`): Theme `Premium Natural x Modern Fresh`, Aset Lokal Plus Jakarta Sans & Lucide, Pengaturan Server Lokal (`base_url`), Adaptive Dual-Shell (`masyarakat` & `rt_kadus`), & Seluruh Modul Fitur Mobile | Menunggu (Pending) | — |
+| **Wave 6A** | Fondasi Aplikasi Mobile Android Flutter (`mobile/`): Setup Flutter `3.50.2` / Dart `3.14.2`, Bundel Lokal `Plus Jakarta Sans` & `Lucide Icons`, Sistem Desain `Premium Natural x Modern Fresh`, Pengaturan Server Lokal (`base_url` + tes `/api/v1/health`), `ApiClient` Sanctum + `flutter_secure_storage`, Auth/Registrasi/Profil (`UC-01`–`UC-03`), Verifikasi QR Publik (`UC-09`), & Adaptive 2-Role Shells (`CitizenShell` & `RtKadusShell`) | **Selesai (Completed)** | 2026-12-10 |
+| **Wave 6B** | Modul Fitur Lengkap Aplikasi Mobile Android (`mobile/`): Informasi Publik & Profil Desa (`UC-04`), Transparansi APBDes (`UC-05`), Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat (`UC-06`, `UC-07`), Pengaduan Masyarakat (`UC-08`), & Disposisi + Tindak Lanjut Lapangan RT/Kepala Dusun (`UC-11`) | Menunggu (Pending) | — |
 | **Wave 7** | Mobile Polling Notifikasi + `flutter_local_notifications`, Pengujian Otomatis (Laravel Feature/Unit + Flutter Analyze/Test), & Eksekusi Matriks Black Box (`BB-01`–`BB-10`) | Menunggu (Pending) | — |
 | **Wave 8** | Skrip Portable Local Setup (`scripts/`), Finalisasi Panduan Setup `README.md`, Verifikasi Seed Demo, Audit Keamanan & Kebersihan Repo, Kesiapan Demo Sidang | Menunggu (Pending) | — |
 
@@ -45,7 +46,24 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
   - Menyinkronkan `docs/API_CONTRACT.md` dengan seluruh endpoint Wave 5.
   - Menulis `backend/tests/Feature/Wave5ApiTest.php` dan menjalankan seluruh rangkaian PHPUnit Wave 1–5 (**35/35 tests PASS**).
 
+### Wave 6A — Selesai (2026-12-10)
+- **Inisialisasi Proyek & Konfigurasi Android (`mobile/`)**:
+  - Menghapus `mobile/.gitkeep` dan menginisialisasi proyek Android Flutter `3.50.2` / Dart `3.14.2` (`applicationId = "id.desa.tanjungbaru.sid"`, label `"SID Tanjung Baru"`).
+  - Memasang paket utama (`dio 5.11.1`, `provider 6.1.5+1`, `flutter_secure_storage 11.2.0`, `shared_preferences 2.5.6`, `mobile_scanner 7.5.0`, `qr_flutter 4.1.0`, `flutter_local_notifications 23.0.4`, `file_picker 13.6.1`, `image_picker 1.2.4`, `path_provider 2.1.6`, `open_filex 5.0.0`, `intl 0.20.3`, `lucide_icons_flutter 4.0.5`) serta membundel font statis lokal `PlusJakartaSans-{Regular,Medium,SemiBold,Bold}.ttf` di `mobile/assets/fonts/`.
+  - Menyetel `AndroidManifest.xml` (izin `INTERNET`, `CAMERA`, `POST_NOTIFICATIONS`, serta `usesCleartextTraffic="true"` untuk server lokal/LAN) dan `build.gradle.kts` (`compileSdk = 37`, `minSdk = maxOf(flutter.minSdkVersion, 23)` [resolves 24], `targetSdk = 36`, core library desugaring `desugar_jdk_libs:2.1.4`).
+- **Sistem Desain & Lapisan Jaringan (`mobile/lib/core/`)**:
+  - Menerapkan seluruh token warna `Premium Natural x Modern Fresh` (`app_colors.dart`, `app_theme.dart`) menggunakan `package:material_ui/material_ui.dart` tanpa CDN eksternal, gradien, glassmorphism, neon, emoji, maupun teks putih di atas `#83A65D`.
+  - Membangun 6 modul widget reusable (`AppButton`, `AppTextField`, `AppCard` + `SidMonogram`, `AppStatusBadge`, `AppLoadingSkeleton`/`AppEmptyState`/`AppErrorState`/`AppToast`, `AppConfirmDialog`).
+  - Membangun `ServerConfigService` (default `http://10.0.2.2:8000`, preset USB `scrcpy`/`adb reverse` `http://127.0.0.1:8000`, custom LAN IP + normalisasi URL) dan `ApiClient` (Sanctum Bearer via `flutter_secure_storage`, parsing envelope `/api/v1/*`, error mapping Bahasa Indonesia, auto-logout `401`, serta `testHealth()` ke `GET /api/v1/health`).
+- **Autentikasi, Profil, Verifikasi QR & Adaptive 2-Role Shells (`mobile/lib/features/`)**:
+  - `AuthProvider`, `UserModel`, `SplashScreen`, `LoginScreen` (`UC-02` email/NIK + tombol `ServerSettingsSheet` + akses `QrVerifyScreen`), `RegisterScreen` (`UC-01` dengan pesan tunggu verifikasi Staf Desa), `AccountScreen` (`UC-03` edit profil, ubah kata sandi, pengaturan server, dan konfirmasi keluar), serta `QrVerifyScreen` (`UC-09` pemindai kamera `mobile_scanner` berbingkai `#83A65D` + flash + input kode manual `TB-XXXXXX` / `SIDTB:{uuid}`).
+  - Routing adaptif `SidRootRouter` memisahkan `CitizenShell` (4 tab: `Beranda`, `Layanan`, `Aktivitas`, `Akun`) untuk `masyarakat` dan `RtKadusShell` (4 tab: `Disposisi`, `Riwayat`, `Notif`, `Akun` + header wilayah dusun) untuk `rt_kadus`.
+- **Verifikasi**:
+  - `flutter analyze`: **No issues found!**
+  - `flutter test` (`mobile/test/wave6a_foundation_test.dart`): **6/6 tests PASS** (URL normalization & persistence, badge mapping, LoginScreen compact 360×640 overflow check, dan routing 2-role shells).
+  - `flutter build apk --debug`: **Sukses** (`mobile/build/app/outputs/flutter-apk/app-debug.apk`).
+
 ---
 
 ## Langkah Berikutnya
-- **Wave 6**: Inisialisasi & pengembangan Aplikasi Mobile Android Flutter di `mobile/` (Theme `Premium Natural x Modern Fresh`, bundel lokal Plus Jakarta Sans & Lucide, Pengaturan Server Lokal dengan tes `/api/v1/health`, Auth Sanctum + `flutter_secure_storage`, Adaptive Dual-Shell `masyarakat` & `rt_kadus`, serta seluruh modul fitur mobile).
+- **Wave 6B**: Implementasi seluruh layar fitur operasional mobile di `mobile/` (Informasi Publik & Profil Desa, Transparansi APBDes, Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat, Pengaduan Warga, serta Disposisi & Tindak Lanjut Lapangan RT/Kepala Dusun) menghubungkan ke REST API `/api/v1/*`.

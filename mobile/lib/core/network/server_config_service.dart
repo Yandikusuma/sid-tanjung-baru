@@ -130,4 +130,53 @@ class ServerConfigService extends ChangeNotifier {
     _prefs ??= await SharedPreferences.getInstance();
     await _prefs?.setInt(lastNotifIdKey, id);
   }
+
+  Future<int?> getLastNotificationIdForUser(int userId) async {
+    _prefs ??= await SharedPreferences.getInstance();
+    return _prefs?.getInt('${lastNotifIdKey}_u$userId');
+  }
+
+  Future<void> setLastNotificationIdForUser(int userId, int id) async {
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs?.setInt('${lastNotifIdKey}_u$userId', id);
+  }
+
+  /// Menulis ulang URL media/API relatif atau URL host lokal (`127.0.0.1` / `localhost`)
+  /// agar selalu mengikuti `baseUrl` aktif (penting untuk Emulator `10.0.2.2`, `scrcpy`, & LAN).
+  String resolveMediaUrl(String rawUrl) => rewriteMediaUrl(rawUrl, _baseUrl);
+
+  static String rewriteMediaUrl(String rawUrl, String activeBaseUrl) {
+    final String trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return '';
+
+    final String cleanBase = activeBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    if (trimmed.startsWith('/')) {
+      return '$cleanBase$trimmed';
+    }
+
+    final Uri? incoming = Uri.tryParse(trimmed);
+    final Uri? targetBase = Uri.tryParse(cleanBase);
+    if (incoming == null || targetBase == null || !incoming.hasScheme) {
+      return '$cleanBase/$trimmed';
+    }
+
+    final String host = incoming.host.toLowerCase();
+    final bool isLocalLoopback = host == '127.0.0.1' ||
+        host == 'localhost' ||
+        host == '::1' ||
+        host == '10.0.2.2' ||
+        host == '0.0.0.0';
+
+    if (isLocalLoopback) {
+      return incoming
+          .replace(
+            scheme: targetBase.scheme,
+            host: targetBase.host,
+            port: targetBase.hasPort ? targetBase.port : null,
+          )
+          .toString();
+    }
+
+    return trimmed;
+  }
 }

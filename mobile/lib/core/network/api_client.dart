@@ -268,6 +268,82 @@ class ApiClient {
     );
   }
 
+  /// Mengirim data `multipart/form-data` (unggah lampiran surat / foto pengaduan).
+  Future<ApiEnvelope> postMultipart(
+    String path,
+    FormData formData, {
+    bool requiresAuth = true,
+  }) async {
+    return _execute(
+      () async => _dio.post<dynamic>(
+        _resolveUrl(path),
+        data: formData,
+        options: await _buildOptions(
+          requiresAuth: requiresAuth,
+          sendTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      ),
+      isLoginRequest: false,
+    );
+  }
+
+  /// Mengunduh berkas biner (foto privat/publik atau PDF resmi) menggunakan
+  /// URL yang dinormalisasi terhadap alamat server aktif.
+  Future<Uint8List> getBytes(
+    String rawUrlOrPath, {
+    bool requiresAuth = true,
+  }) async {
+    final String resolvedUrl = rawUrlOrPath.startsWith('http://') ||
+            rawUrlOrPath.startsWith('https://') ||
+            rawUrlOrPath.startsWith('/media/') ||
+            rawUrlOrPath.startsWith('/api/')
+        ? serverConfig.resolveMediaUrl(rawUrlOrPath)
+        : _resolveUrl(rawUrlOrPath);
+
+    try {
+      final Options baseOpts = await _buildOptions(
+        requiresAuth: requiresAuth,
+        receiveTimeout: const Duration(seconds: 30),
+      );
+      final Response<List<int>> response = await _dio.get<List<int>>(
+        resolvedUrl,
+        options: baseOpts.copyWith(
+          responseType: ResponseType.bytes,
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+
+      final int statusCode = response.statusCode ?? 500;
+      if (statusCode == 401 && requiresAuth) {
+        await tokenStorage.deleteToken();
+        onUnauthorized?.call();
+      }
+
+      if (statusCode < 200 || statusCode >= 300 || response.data == null) {
+        throw ApiException(
+          statusCode: statusCode,
+          message: _defaultStatusMessage(statusCode),
+        );
+      }
+
+      return Uint8List.fromList(response.data!);
+    } on ApiException {
+      rethrow;
+    } on DioException catch (e) {
+      throw _mapDioException(e);
+    } on SocketException {
+      throw const ApiException(
+        message: 'Tidak dapat mengunduh berkas. Periksa koneksi server lokal.',
+        isConnectionError: true,
+      );
+    } catch (_) {
+      throw const ApiException(
+        message: 'Gagal memuat berkas dari server desa.',
+      );
+    }
+  }
+
   /// Menguji konektivitas ke endpoint publik `GET /api/v1/health`.
   Future<ServerHealthResult> testHealth({String? overrideBaseUrl}) async {
     final Stopwatch watch = Stopwatch()..start();

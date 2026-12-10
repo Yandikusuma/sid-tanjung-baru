@@ -15,7 +15,7 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 | **Wave 4** | Penyelesaian Seluruh Modul Web Admin: Pengaduan & Disposisi RT/Kadus (`UC-17`), Informasi Publik & Profil Resmi Desa (`UC-18`), Transparansi APBDes (`UC-19`), Pusat Laporan PDF 3 Kategori, Manajemen Pengguna & Log Aktivitas Khusus Kepala Desa (`UC-20`), Pembersihan Placeholder & Wiring Penuh Dashboard (`UC-12`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 5** | Centralized REST API `/api/v1/*` (Laravel Sanctum Bearer Token, Envelope JSON & Exception Handling, Rate Limiting, Perluasan Shared Services, 7 API Resources, 8 FormRequests, 8 Controllers mencakup Auth, Informasi Publik, APBDes, Surat + Perbaikan + PDF, Verifikasi QR, Pengaduan, Disposisi RT/Kadus, Notifikasi Polling, & Media Privat) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 6A** | Fondasi Aplikasi Mobile Android Flutter (`mobile/`): Setup Flutter `3.50.2` / Dart `3.14.2`, Bundel Lokal `Plus Jakarta Sans` & `Lucide Icons`, Sistem Desain `Premium Natural x Modern Fresh`, Pengaturan Server Lokal (`base_url` + tes `/api/v1/health`), `ApiClient` Sanctum + `flutter_secure_storage`, Auth/Registrasi/Profil (`UC-01`–`UC-03`), Verifikasi QR Publik (`UC-09`), & Adaptive 2-Role Shells (`CitizenShell` & `RtKadusShell`) | **Selesai (Completed)** | 2026-12-10 |
-| **Wave 6B** | Modul Fitur Lengkap Aplikasi Mobile Android (`mobile/`): Informasi Publik & Profil Desa (`UC-04`), Transparansi APBDes (`UC-05`), Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat (`UC-06`, `UC-07`), Pengaduan Masyarakat (`UC-08`), & Disposisi + Tindak Lanjut Lapangan RT/Kepala Dusun (`UC-11`) | Menunggu (Pending) | — |
+| **Wave 6B** | Modul Fitur Lengkap Aplikasi Mobile Android (`mobile/`): Media Terautentikasi & Pengunduh PDF Privat, Local Heads-Up Notifications + Polling `?after_id=` (`UC-10`), Informasi Publik & Profil Desa (`UC-04`), Transparansi APBDes (`UC-05`), Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat (`UC-06`, `UC-07`), Pengaduan Masyarakat (`UC-08`), & Disposisi + Tindak Lanjut Lapangan RT/Kepala Dusun (`UC-11`) | **Selesai (Completed)** | 2026-12-10 |
 | **Wave 7** | Mobile Polling Notifikasi + `flutter_local_notifications`, Pengujian Otomatis (Laravel Feature/Unit + Flutter Analyze/Test), & Eksekusi Matriks Black Box (`BB-01`–`BB-10`) | Menunggu (Pending) | — |
 | **Wave 8** | Skrip Portable Local Setup (`scripts/`), Finalisasi Panduan Setup `README.md`, Verifikasi Seed Demo, Audit Keamanan & Kebersihan Repo, Kesiapan Demo Sidang | Menunggu (Pending) | — |
 
@@ -63,7 +63,26 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
   - `flutter test` (`mobile/test/wave6a_foundation_test.dart`): **6/6 tests PASS** (URL normalization & persistence, badge mapping, LoginScreen compact 360×640 overflow check, dan routing 2-role shells).
   - `flutter build apk --debug`: **Sukses** (`mobile/build/app/outputs/flutter-apk/app-debug.apk`).
 
+### Wave 6B — Selesai (2026-12-10)
+- **Helper Media Privat, Pengunduh PDF & Notifikasi Lokal (`mobile/lib/core/`)**:
+  - `ServerConfigService.resolveMediaUrl()` / `rewriteMediaUrl()` menulis ulang URL `127.0.0.1` / `localhost` / relatif agar selalu mengikuti `baseUrl` aktif (Android Emulator `10.0.2.2`, `scrcpy`, maupun IP LAN).
+  - `ApiClient.getBytes()` & `postMultipart()`, `AuthNetworkImage` (skeleton hangat `#EFECE3`, cache memori terukur, fallback error dengan retry, serta pratinjau zoom layar penuh), `FileDownloadService` (unduh PDF resmi & lampiran privat lalu buka via `open_filex`), `AppFormatters` (Rupiah, tanggal Bahasa Indonesia, ukuran berkas, kode cetak berjarak), dan `FilePickHelper` (Kamera/Galeri/PDF dengan guard lokal maks. 5 MB).
+  - `NotificationProvider` & `FlutterLocalNotificationGateway` (`UC-10`): inisialisasi channel `sid_status_updates` (`Importance.max`, `Priority.high`), izin Android 13+, polling inkremental `?after_id=` setiap 8 detik yang mengikuti lifecycle app (`WidgetsBindingObserver`), seeding cursor awal tanpa spam notifikasi historis, serta navigasi langsung ke detail saat banner/item diketuk.
+- **Modul Lengkap Masyarakat (`mobile/lib/features/citizen/` & `CitizenShell`)**:
+  - `CitizenHomeTab` (sapaan & status akun, lonceng unread `#D98B48`, 4 aksi cepat, kartu layanan aktif terbaru dari API riil, ringkasan APBDes dengan bar `#83A65D` teks `#222A23`, pintasan Profil Desa, & 3 informasi publik terbaru).
+  - `ProfilDesaScreen`, `InformasiPublikListScreen` & `InformasiPublikDetailScreen` (`UC-04`), serta `ApbdesScreen` (`UC-05` pemilih tahun, 4 kartu ringkasan Rupiah tabular, rincian per bidang yang dapat dibuka).
+  - `CitizenServicesTab`, `SuratFormScreen` (`UC-06` checklist syarat dinamis & unggah berkas JPG/PNG/PDF maks. 5 MB), `PengaduanFormScreen` (`UC-08` kategori, lokasi, pratinjau foto), `CitizenActivityTab` (segmented switch Surat/Pengaduan + filter status), `SuratDetailScreen` (`UC-07` timeline status, perbaikan berkas `perlu_perbaikan`, unduh PDF resmi & lampiran privat), `SuratQrFastPrintScreen` (wadah QR putih murni `SIDTB:{qr_token}` + kode cetak berjarak), dan `PengaduanDetailScreen` (foto awal & foto bukti penyelesaian lapangan).
+- **Modul Lengkap RT / Kepala Dusun & Pusat Notifikasi (`mobile/lib/features/rt_kadus/`, `notifications/`, & `RtKadusShell`)**:
+  - `RtDisposisiTab` (Tab `Disposisi` dengan KPI riil `Tugas Aktif` / `Selesai` + filter status, serta Tab `Riwayat` arsip tiket selesai).
+  - `RtPengaduanDetailScreen` (instruksi disposisi Staf Desa, foto awal warga, riwayat tanggapan) & `RtFollowUpScreen` (`UC-11` pilihan `Sedang Diproses`/`Selesai`, catatan wajib, foto bukti wajib saat `Selesai`, dialog konfirmasi).
+  - `NotificationsScreen` (digunakan mandiri dari lonceng Warga dan tersemat pada tab `Notif` RT/Kadus dengan badge unread `#D98B48` dan aksi `Tandai Semua Dibaca`).
+- **Verifikasi**:
+  - `flutter analyze`: **No issues found!**
+  - `flutter test --reporter expanded` (`wave6a_foundation_test.dart` + `wave6b_modules_test.dart`): **13/13 tests PASS**.
+  - `flutter build apk --debug`: **Sukses** (`mobile/build/app/outputs/flutter-apk/app-debug.apk`, 41,5 detik).
+  - `backend/` 100% tidak tersentuh; zero placeholder Wave 6B tersisa; zero tautan CDN eksternal.
+
 ---
 
 ## Langkah Berikutnya
-- **Wave 6B**: Implementasi seluruh layar fitur operasional mobile di `mobile/` (Informasi Publik & Profil Desa, Transparansi APBDes, Pengajuan Surat + Upload Syarat + Perbaikan + PDF & Kartu QR Cetak Cepat, Pengaduan Warga, serta Disposisi & Tindak Lanjut Lapangan RT/Kepala Dusun) menghubungkan ke REST API `/api/v1/*`.
+- **Wave 7**: Pengujian integrasi menyeluruh (Laravel Feature/Unit + Flutter Analyze/Test + verifikasi end-to-end API/Emulator) serta eksekusi & dokumentasi Matriks Black Box (`BB-01`–`BB-10`) di `docs/TESTING.md`.

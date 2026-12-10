@@ -17,6 +17,7 @@ class JenisSurat extends Model
         'syarat_lampiran',
         'skema_form',
         'template_pdf',
+        'estimasi_hari',
         'aktif',
         'urutan',
     ];
@@ -24,6 +25,7 @@ class JenisSurat extends Model
     protected $casts = [
         'syarat_lampiran' => 'array',
         'skema_form' => 'array',
+        'estimasi_hari' => 'integer',
         'aktif' => 'boolean',
         'urutan' => 'integer',
     ];

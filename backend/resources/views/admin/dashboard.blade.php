@@ -131,8 +131,13 @@
                     />
                 @else
                     <div class="p-4 sm:p-5">
-                        <x-ui.table :headers="['Kode & Tanggal', 'Pemohon', 'Jenis Surat', 'Status']">
+                        <x-ui.table :headers="['Kode & Tanggal', 'Pemohon', 'Jenis Surat', 'Status', 'Aksi']">
                             @foreach ($antreanSurat as $surat)
+                                @php
+                                    $detailRoute = $dashboard['is_kades'] && $surat->status === \App\Models\PengajuanSurat::STATUS_MENUNGGU_PERSETUJUAN
+                                        ? route('admin.persetujuan.show', $surat)
+                                        : route('admin.surat.show', $surat);
+                                @endphp
                                 <tr>
                                     <td class="whitespace-nowrap">
                                         <p class="font-semibold text-[#222A23] tabular-nums-strict">
@@ -158,6 +163,11 @@
                                     </td>
                                     <td class="whitespace-nowrap">
                                         <x-ui.badge :status="$surat->status" />
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <a href="{{ $detailRoute }}" class="text-[13px] font-semibold text-[#263D2D] hover:underline">
+                                            Tinjau
+                                        </a>
                                     </td>
                                 </tr>
                             @endforeach

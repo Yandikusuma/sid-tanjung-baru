@@ -73,8 +73,11 @@
             </ul>
         </div>
 
-        <div class="mt-10 pt-6 border-t border-[#FFFDF7]/12 text-[12px] text-[#F6F3EB]/65">
-            <p>Desa Tanjung Baru, Kecamatan Bahar Selatan, Kabupaten Muaro Jambi, Provinsi Jambi</p>
+        <div class="mt-10 pt-6 border-t border-[#FFFDF7]/12 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#F6F3EB]/65">
+            <p>Desa Tanjung Baru, Kec. Bahar Selatan, Kab. Muaro Jambi</p>
+            <a href="{{ route('verifikasi.public') }}" class="font-semibold text-[#F6F3EB]/90 hover:text-[#FFFDF7] underline underline-offset-4">
+                Verifikasi Surat Publik
+            </a>
         </div>
     </aside>
 

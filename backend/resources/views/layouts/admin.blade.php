@@ -38,6 +38,7 @@
                 [
                     'label' => 'Pengajuan Surat',
                     'route' => 'admin.surat.index',
+                    'pattern' => 'admin.surat.*',
                     'icon' => 'file-text',
                     'badge' => $counts['surat_menunggu_verifikasi'],
                     'visible' => true,
@@ -45,6 +46,7 @@
                 [
                     'label' => 'Persetujuan Surat',
                     'route' => 'admin.persetujuan.index',
+                    'pattern' => 'admin.persetujuan.*',
                     'icon' => 'file-check-2',
                     'badge' => $counts['surat_menunggu_persetujuan'],
                     'visible' => $isKades,
@@ -64,6 +66,7 @@
                 [
                     'label' => 'Data Penduduk',
                     'route' => 'admin.penduduk.index',
+                    'pattern' => 'admin.penduduk.*',
                     'icon' => 'users',
                     'badge' => null,
                     'visible' => true,
@@ -71,6 +74,7 @@
                 [
                     'label' => 'Master Jenis Surat',
                     'route' => 'admin.jenis-surat.index',
+                    'pattern' => 'admin.jenis-surat.*',
                     'icon' => 'folder-cog',
                     'badge' => null,
                     'visible' => true,
@@ -177,7 +181,7 @@
                         <ul class="space-y-1">
                             @foreach ($visibleItems as $item)
                                 @php
-                                    $isActive = request()->routeIs($item['route']);
+                                    $isActive = request()->routeIs($item['pattern'] ?? $item['route']);
                                 @endphp
                                 <li>
                                     <a
@@ -206,9 +210,20 @@
         </nav>
 
         {{-- Sidebar Footer --}}
-        <div class="px-4 py-3 border-t border-[#FFFDF7]/10 text-[11px] text-[#F6F3EB]/60">
-            <p class="font-medium text-[#F6F3EB]/80">Portal Administrasi Desa</p>
-            <p>Kab. Muaro Jambi · Provinsi Jambi</p>
+        <div class="px-4 py-3 border-t border-[#FFFDF7]/10 text-[11px] text-[#F6F3EB]/60 space-y-2">
+            <a
+                href="{{ route('verifikasi.public') }}"
+                target="_blank"
+                rel="noopener"
+                class="flex items-center gap-2 text-[12px] font-medium text-[#F6F3EB]/85 hover:text-[#FFFDF7] transition-snappy"
+            >
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#83A65D]" aria-hidden="true"></i>
+                <span>Verifikasi Dokumen Publik</span>
+            </a>
+            <div>
+                <p class="font-medium text-[#F6F3EB]/80">Portal Administrasi Desa</p>
+                <p>Kab. Muaro Jambi · Provinsi Jambi</p>
+            </div>
         </div>
     </aside>
 

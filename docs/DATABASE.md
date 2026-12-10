@@ -94,6 +94,7 @@ Katalog dinamis jenis layanan surat (awal: `SKD`, `SKU`, `SKTM`, `SKBM`, `SPKK`,
 | `syarat_lampiran` | `JSON` | `NOT NULL` | Daftar syarat berkas (nama, wajib, keterangan) |
 | `skema_form` | `JSON` | `NOT NULL` | Definisi field dinamis formulir pengajuan |
 | `template_pdf` | `VARCHAR(100)` | `NOT NULL` | Nama view Blade template DomPDF |
+| `estimasi_hari` | `SMALLINT UNSIGNED` | `DEFAULT 2` | Perkiraan waktu layanan (hari kerja) |
 | `aktif` | `BOOLEAN` | `DEFAULT TRUE` | Status ketersediaan layanan |
 | `urutan` | `SMALLINT UNSIGNED` | `DEFAULT 0` | Urutan tampil katalog |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |

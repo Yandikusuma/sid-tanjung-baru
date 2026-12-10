@@ -125,7 +125,7 @@ Aturan:
 - Jalur Disposisi RT/Kadus:
   1. `baru` -> `didisposisikan`: dilakukan `staf_desa`, **wajib** menentukan `ditugaskan_ke` (user ber-role `rt_kadus` aktif) dan `catatan_disposisi`.
   2. `didisposisikan` -> `diproses`: dilakukan `rt_kadus` yang ditugaskan (atau `staf_desa`), menambahkan catatan pada `tanggapan_pengaduan`.
-  3. `diproses` (atau `didisposisikan`) -> `selesai`: dilakukan `rt_kadus` yang ditugaskan (wajib melampirkan **foto bukti penyelesaian** pada `tanggapan_pengaduan.foto_bukti_path` dan pesan penyelesaian) atau `staf_desa`.
+  3. `diproses` (atau `didisposisikan`) -> `selesai`: dilakukan `rt_kadus` yang ditugaskan (wajib melampirkan **foto bukti penyelesaian** pada `tanggapan_pengaduan.foto_penyelesaian_path` dan pesan penyelesaian) atau `staf_desa`.
 - Jalur Penanganan Langsung Staf Desa (tanpa disposisi):
   1. `baru` -> `diproses` -> `selesai` (atau `baru` -> `selesai` dengan tanggapan resmi staf).
   2. `baru` (atau `diproses`) -> `ditolak`: dilakukan `staf_desa` dengan **wajib** mengisi `catatan_penolakan`.

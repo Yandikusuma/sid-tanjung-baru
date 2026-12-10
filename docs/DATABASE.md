@@ -75,6 +75,7 @@ Akun autentikasi untuk seluruh 4 role (`masyarakat`, `rt_kadus`, `staf_desa`, `k
 | `catatan_verifikasi` | `TEXT` | `NULL` | Catatan staf saat aktivasi/nonaktif |
 | `verified_by` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Staf pemverifikasi |
 | `verified_at` | `TIMESTAMP` | `NULL` | Waktu verifikasi |
+| `last_login_at` | `TIMESTAMP` | `NULL` | Waktu login terakhir pengguna |
 | `remember_token` | `VARCHAR(100)` | `NULL` | Token remember sesi web |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
 
@@ -93,6 +94,7 @@ Katalog dinamis jenis layanan surat (awal: `SKD`, `SKU`, `SKTM`, `SKBM`, `SPKK`,
 | `syarat_lampiran` | `JSON` | `NOT NULL` | Daftar syarat berkas (nama, wajib, keterangan) |
 | `skema_form` | `JSON` | `NOT NULL` | Definisi field dinamis formulir pengajuan |
 | `template_pdf` | `VARCHAR(100)` | `NOT NULL` | Nama view Blade template DomPDF |
+| `estimasi_hari` | `SMALLINT UNSIGNED` | `DEFAULT 2` | Perkiraan waktu layanan (hari kerja) |
 | `aktif` | `BOOLEAN` | `DEFAULT TRUE` | Status ketersediaan layanan |
 | `urutan` | `SMALLINT UNSIGNED` | `DEFAULT 0` | Urutan tampil katalog |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
@@ -120,8 +122,8 @@ Transaksi utama permohonan surat warga beserta hasil penerbitan (nomor surat, QR
 | `disetujui_at` | `TIMESTAMP` | `NULL` | Waktu persetujuan/penolakan kades |
 | `nomor_surat` | `VARCHAR(120)` | `UNIQUE, NULL` | Nomor surat resmi (diisi saat `disetujui`) |
 | `qr_token` | `CHAR(36)` | `UNIQUE, NULL` | UUID v4 untuk payload portabel `SIDTB:{qr_token}` |
-| `kode_cetak` | `CHAR(6)` | `UNIQUE, NULL` | Kode cetak 6 karakter kapital untuk Fast-Print loket desa |
-| `file_pdf_path` | `VARCHAR(255)` | `NULL` | Path relatif di `storage/app/private/` |
+| `kode_cetak` | `VARCHAR(10)` | `UNIQUE, NULL` | Kode cetak 6 karakter kapital untuk Fast-Print loket desa |
+| `file_pdf_path` | `VARCHAR(255)` | `NULL` | Path relatif di `storage/app/private/surat_pdf/` |
 | `dicetak_count` | `INT UNSIGNED` | `DEFAULT 0` | Jumlah cetak ulang di kantor desa |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
 
@@ -173,7 +175,7 @@ Laporan aspirasi/keluhan warga beserta metadata disposisi ke RT/Kepala Dusun.
 | `lokasi` | `VARCHAR(255)` | `NOT NULL` | Deskripsi lokasi kejadian |
 | `rt` | `VARCHAR(5)` | `NULL` | RT lokasi |
 | `dusun` | `VARCHAR(60)` | `NULL` | Dusun lokasi |
-| `foto_awal_path` | `VARCHAR(255)` | `NULL` | Path foto laporan awal di `storage/app/private/pengaduan/` |
+| `foto_awal_path` | `VARCHAR(255)` | `NULL` | Path foto laporan awal di `storage/app/private/pengaduan_bukti/` |
 | `status` | `ENUM('baru','didisposisikan','diproses','selesai','ditolak')` | `INDEX, DEFAULT 'baru'` | State machine pengaduan |
 | `ditugaskan_ke` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), INDEX, NULL` | Akun `rt_kadus` penerima disposisi |
 | `didisposisikan_oleh` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Akun `staf_desa` yang mendisposisikan |
@@ -195,7 +197,7 @@ Riwayat komunikasi tindak lanjut staf maupun RT/Kepala Dusun beserta foto bukti 
 | `user_id` | `BIGINT UNSIGNED` | `FK -> users.id (RESTRICT), NOT NULL` | Pembuat tanggapan (`staf_desa` / `rt_kadus` / `kepala_desa`) |
 | `status_tujuan` | `VARCHAR(30)` | `NULL` | Status pengaduan setelah tanggapan ini |
 | `pesan` | `TEXT` | `NOT NULL` | Isi tanggapan / laporan progres lapangan |
-| `foto_bukti_path` | `VARCHAR(255)` | `NULL` | Path foto bukti tindak lanjut di `storage/app/private/bukti_tindak/` |
+| `foto_penyelesaian_path` | `VARCHAR(255)` | `NULL` | Path foto bukti penyelesaian di `storage/app/private/pengaduan_bukti/` |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
 
 ---
@@ -224,7 +226,7 @@ Data identitas resmi Desa Tanjung Baru (digunakan juga pada kop surat PDF & hala
 | `luas_wilayah` | `VARCHAR(60)` | `NULL` | Luas wilayah |
 | `batas_wilayah` | `JSON` | `NULL` | Batas utara, selatan, timur, barat |
 | `updated_by` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Terakhir diperbarui oleh |
-| `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
+| `updated_at` | `TIMESTAMP` | `NULL` | Waktu pembaruan terakhir (tanpa `created_at`) |
 
 ---
 
@@ -236,7 +238,7 @@ Konten berita, pengumuman, agenda kegiatan, dan panduan layanan desa.
 | `id` | `BIGINT UNSIGNED` | `PK, AUTO_INCREMENT` | ID artikel |
 | `judul` | `VARCHAR(200)` | `NOT NULL` | Judul informasi |
 | `slug` | `VARCHAR(220)` | `UNIQUE, NOT NULL` | Slug URL unik |
-| `kategori` | `ENUM('berita','pengumuman','agenda','layanan')` | `INDEX, NOT NULL` | Kategori publikasi |
+| `kategori` | `ENUM('berita','pengumuman','kegiatan','agenda','layanan')` | `INDEX, NOT NULL` | Kategori publikasi |
 | `ringkasan` | `TEXT` | `NULL` | Ringkasan singkat daftar |
 | `konten` | `LONGTEXT` | `NOT NULL` | Isi informasi publik |
 | `gambar_path` | `VARCHAR(255)` | `NULL` | Path gambar sampul (opsional) |
@@ -262,6 +264,7 @@ Data transparansi Anggaran Pendapatan dan Belanja Desa (APBDes) per tahun anggar
 | `realisasi` | `DECIMAL(15,2)` | `DEFAULT 0.00` | Realisasi penyerapan (Rupiah) |
 | `sumber_dana` | `VARCHAR(100)` | `NULL` | Mis. DD, ADD, PADes, Bantuan Provinsi |
 | `keterangan` | `TEXT` | `NULL` | Catatan tambahan |
+| `status_publikasi` | `ENUM('draft','terbit')` | `INDEX, DEFAULT 'terbit'` | Status visibilitas publik APBDes |
 | `created_by` | `BIGINT UNSIGNED` | `FK -> users.id (RESTRICT), NOT NULL` | Pembuat data |
 | `updated_by` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | Pengubah terakhir |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |

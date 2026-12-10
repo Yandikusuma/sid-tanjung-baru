@@ -14,8 +14,8 @@ Seluruh implementasi harus kompatibel penuh dengan lingkungan lokal yang sudah t
 | Runtime PHP | **PHP 8.3.37** | Ekstensi aktif: `gd`, `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`. **Tanpa `imagick`**. |
 | PHP Package Manager | **Composer 2.7.7** | Manajemen paket Laravel |
 | Frontend Build | **Node.js v22.18.0** + Vite + Tailwind CSS | Kompilasi aset CSS/JS lokal untuk Web Portal |
-| Backend Framework | Laravel (kompatibel PHP 8.3) | Monolit terpusat: Web Portal (Blade + Session + CSRF) & REST API (`/api/v1/*` + Sanctum Bearer Token) |
-| PDF & QR Generator | **DomPDF** + **SVG / PHP GD QR** | Menghasilkan PDF surat ke `storage/app/private/surat/` dan QR portabel `SIDTB:{qr_token}` tanpa `imagick` |
+| Backend Framework | **Laravel 13.46.0** (`^13.17`, PHP 8.3.37) | Monolit terpusat: Web Portal (Blade + Session + CSRF) & REST API (`/api/v1/*` + Sanctum `v4.5.0`) |
+| PDF & QR Generator | **DomPDF `v3.1.2`** + **`chillerlan/php-qrcode 6.0.1`** (SVG/GD) | Menghasilkan PDF surat ke `storage/app/private/surat_pdf/` dan QR portabel `SIDTB:{qr_token}` tanpa `imagick` |
 | Database | **MySQL** (kelola via **phpMyAdmin**) | Terkunci tepat **14 tabel** (`docs/DATABASE.md`), tanpa tabel ringkasan redundan |
 | Mobile Framework | **Flutter 3.50.2** / **Dart 3.14.2** | **1 APK tunggal** dengan **2 adaptive shells** (`masyarakat` & `rt_kadus`) |
 | Android Toolchain | **Android SDK 36.0.0** | Target emulator terverifikasi: `Medium_Phone_API_37.0` (mendukung juga perangkat fisik via `scrcpy` + `adb reverse` / LAN) |
@@ -60,7 +60,7 @@ Seluruh implementasi harus kompatibel penuh dengan lingkungan lokal yang sudah t
              | MySQL Database (14 Tabel)   |  | Private File Storage                 |
              | (Tanpa akses langsung dari  |  | backend/storage/app/private/         |
              |  aplikasi Flutter)          |  | - lampiran_surat/  - surat_pdf/      |
-             +-----------------------------+  | - pengaduan/       - bukti_tindak/   |
+             +-----------------------------+  | - pengaduan_bukti/                   |
                                               +--------------------------------------+
 ```
 

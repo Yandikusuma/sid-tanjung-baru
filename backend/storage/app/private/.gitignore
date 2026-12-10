@@ -1,0 +1,12 @@
+*
+!.gitignore
+!.gitkeep
+!lampiran_surat/
+lampiran_surat/*
+!lampiran_surat/.gitkeep
+!surat_pdf/
+surat_pdf/*
+!surat_pdf/.gitkeep
+!pengaduan_bukti/
+pengaduan_bukti/*
+!pengaduan_bukti/.gitkeep

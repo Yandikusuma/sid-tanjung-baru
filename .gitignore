@@ -23,7 +23,17 @@ backend/bootstrap/cache/*
 !backend/bootstrap/cache/.gitignore
 backend/storage/*.key
 backend/storage/app/private/*
+!backend/storage/app/private/.gitignore
 !backend/storage/app/private/.gitkeep
+!backend/storage/app/private/lampiran_surat/
+backend/storage/app/private/lampiran_surat/*
+!backend/storage/app/private/lampiran_surat/.gitkeep
+!backend/storage/app/private/surat_pdf/
+backend/storage/app/private/surat_pdf/*
+!backend/storage/app/private/surat_pdf/.gitkeep
+!backend/storage/app/private/pengaduan_bukti/
+backend/storage/app/private/pengaduan_bukti/*
+!backend/storage/app/private/pengaduan_bukti/.gitkeep
 backend/storage/app/public/*
 !backend/storage/app/public/.gitkeep
 backend/storage/framework/cache/*
@@ -55,7 +65,9 @@ mobile/ios/Flutter/ephemeral/
 mobile/ios/Pods/
 mobile/.metadata
 
-# Mobile Build & Signing Artifacts
+# Mobile Build & Signing Artifacts & Portable Demo Outputs
+dist/
+backups/
 *.apk
 *.aab
 *.ipa

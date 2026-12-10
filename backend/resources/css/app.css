@@ -1,0 +1,25 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-primary: #263D2D;
+    --color-primary-hover: #1D3023;
+    --color-secondary: #657B51;
+    --color-fresh: #83A65D;
+    --color-accent: #AE8546;
+    --color-warm-accent: #D98B48;
+    --color-earth-fiber: #938572;
+    --color-canvas: #F6F3EB;
+    --color-surface: #FFFDF7;
+    --color-surface-muted: #EFECE3;
+    --color-border-soft: #DED9CB;
+    --color-ink-primary: #222A23;
+    --color-ink-secondary: #6D7065;
+}

@@ -7,6 +7,7 @@
     'placeholder' => '',
     'required' => false,
     'helper' => null,
+    'icon' => null,
     'passwordToggle' => false,
     'autocomplete' => null,
     'disabled' => false,
@@ -18,6 +19,7 @@
     $inputValue = $type === 'password' ? null : old($name, $value);
     $inputClasses = 'w-full min-h-[42px] px-3.5 py-2.5 rounded-[8px] text-[14px] text-[#222A23] placeholder-[#938572] transition-snappy '
         . ($disabled ? 'bg-[#EFECE3] text-[#6D7065] cursor-not-allowed ' : 'bg-[#FFFDF7] ')
+        . ($icon ? 'pl-10 ' : '')
         . ($passwordToggle ? 'pr-11 ' : '')
         . ($hasError
             ? 'border border-[#9A2E2A] focus:outline-none focus:border-[#9A2E2A] focus:ring-2 focus:ring-[#9A2E2A]/15'
@@ -35,6 +37,12 @@
     @endif
 
     <div class="relative">
+        @if ($icon)
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#938572]">
+                <i data-lucide="{{ $icon }}" class="w-4 h-4" aria-hidden="true"></i>
+            </span>
+        @endif
+
         <input
             id="{{ $inputId }}"
             name="{{ $name }}"

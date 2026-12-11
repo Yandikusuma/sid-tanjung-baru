@@ -198,6 +198,53 @@ function initPanelTabs() {
     });
 }
 
+function initCountUps() {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const elements = document.querySelectorAll('[data-countup]');
+    if (elements.length === 0) return;
+
+    const formatNumber = (value, decimals) => {
+        if (decimals > 0) {
+            return value.toLocaleString('id-ID', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+            });
+        }
+        return Math.round(value).toLocaleString('id-ID');
+    };
+
+    elements.forEach((el) => {
+        const rawTarget = el.getAttribute('data-countup-target');
+        const target = parseFloat(rawTarget ?? '');
+        if (!Number.isFinite(target) || target <= 0) return;
+
+        const decimals = parseInt(el.getAttribute('data-countup-decimals') || '0', 10);
+        const prefix = el.getAttribute('data-countup-prefix') || '';
+        const suffix = el.getAttribute('data-countup-suffix') || '';
+        const duration = 650;
+        const start = performance.now();
+
+        const step = (now) => {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = target * eased;
+
+            el.textContent = `${prefix}${formatNumber(current, decimals)}${suffix}`;
+
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                el.textContent = `${prefix}${formatNumber(target, decimals)}${suffix}`;
+            }
+        };
+
+        window.requestAnimationFrame(step);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     hydrateIcons();
     initSidebarDrawer();
@@ -207,4 +254,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initToasts();
     initFormSubmitStates();
     initPanelTabs();
+    initCountUps();
 });

@@ -222,8 +222,8 @@ class PengaduanService
         string $instruksi,
         ?string $ip = null,
     ): Pengaduan {
-        if ($staf->role !== User::ROLE_STAF_DESA) {
-            throw new DomainException('Hanya Staf Desa yang dapat mendisposisikan pengaduan.');
+        if (! in_array($staf->role, [User::ROLE_STAF_DESA, User::ROLE_KEPALA_DESA], true)) {
+            throw new DomainException('Hanya Staf Desa atau Kepala Desa yang dapat mendisposisikan pengaduan.');
         }
 
         if (in_array($pengaduan->status, [Pengaduan::STATUS_SELESAI, Pengaduan::STATUS_DITOLAK], true)) {
@@ -317,7 +317,7 @@ class PengaduanService
         ?UploadedFile $fotoBukti = null,
         ?string $ip = null,
     ): Pengaduan {
-        if (! in_array($actor->role, [User::ROLE_STAF_DESA, User::ROLE_RT_KADUS], true)) {
+        if (! in_array($actor->role, [User::ROLE_STAF_DESA, User::ROLE_KEPALA_DESA, User::ROLE_RT_KADUS], true)) {
             throw new DomainException('Anda tidak memiliki kewenangan menindaklanjuti pengaduan ini.');
         }
 

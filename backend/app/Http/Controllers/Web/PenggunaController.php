@@ -76,7 +76,7 @@ class PenggunaController extends Controller
         try {
             $this->userManagementService->createStaffOrFieldAccount(
                 data: $request->validated(),
-                kades: $request->user(),
+                actor: $request->user(),
                 ip: $request->ip(),
             );
         } catch (DomainException $e) {
@@ -92,6 +92,10 @@ class PenggunaController extends Controller
 
     public function edit(User $pengguna): View|RedirectResponse
     {
+        if ($pengguna->role === User::ROLE_KEPALA_DESA) {
+            abort(403, 'Akun Kepala Desa dilindungi dan tidak dapat diubah melalui Manajemen Pengguna.');
+        }
+
         if (! in_array($pengguna->role, UserManagementService::MANAGED_ROLES, true)) {
             return redirect()
                 ->route('admin.pengguna.index')
@@ -110,7 +114,7 @@ class PenggunaController extends Controller
             $this->userManagementService->updateStaffOrFieldAccount(
                 target: $pengguna,
                 data: $request->validated(),
-                kades: $request->user(),
+                actor: $request->user(),
                 ip: $request->ip(),
             );
         } catch (DomainException $e) {
@@ -129,7 +133,7 @@ class PenggunaController extends Controller
         try {
             $updated = $this->userManagementService->toggleAccountStatus(
                 target: $pengguna,
-                kades: $request->user(),
+                actor: $request->user(),
                 ip: $request->ip(),
             );
         } catch (DomainException $e) {

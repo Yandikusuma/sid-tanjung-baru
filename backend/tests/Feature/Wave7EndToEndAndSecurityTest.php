@@ -191,10 +191,15 @@ class Wave7EndToEndAndSecurityTest extends TestCase
                 'password' => 'Simulasi123!',
             ])->assertSessionHasErrors('email');
 
-        // 4. Isolasi RBAC Web Admin: Staf -> 403 di rute khusus Kades; Kades -> 403 di mutasi Staf
+        // 4. Isolasi RBAC Web Admin:
+        //    - Staf -> 403 di rute khusus Kades (UC-20 Persetujuan & UC-17 Log Aktivitas)
+        //    - Staf -> 200 di Manajemen Pengguna (UC-19), tetapi 403 bila menyentuh akun kepala_desa
+        //    - Kades -> 403 di mutasi Staf (UC-12, UC-13, UC-15, UC-16)
         $this->asWeb($this->staf)->get('/admin/persetujuan')->assertForbidden();
-        $this->asWeb($this->staf)->get('/admin/pengguna')->assertForbidden();
         $this->asWeb($this->staf)->get('/admin/log-aktivitas')->assertForbidden();
+        $this->asWeb($this->staf)->get('/admin/pengguna')->assertOk();
+        $this->asWeb($this->staf)->get('/admin/pengguna/'.$this->kades->id.'/ubah')->assertForbidden();
+        $this->asWeb($this->staf)->post('/admin/pengguna/'.$this->kades->id.'/toggle-status')->assertForbidden();
 
         $this->asWeb($this->kades)->post('/admin/penduduk', [])->assertForbidden();
         $this->asWeb($this->kades)->post('/admin/jenis-surat', [])->assertForbidden();

@@ -40,6 +40,7 @@ class DashboardService
         $suratPerluPerbaikan = PengajuanSurat::where('status', PengajuanSurat::STATUS_PERLU_PERBAIKAN)->count();
         $suratMenungguPersetujuan = PengajuanSurat::where('status', PengajuanSurat::STATUS_MENUNGGU_PERSETUJUAN)->count();
         $suratDisetujui = PengajuanSurat::where('status', PengajuanSurat::STATUS_DISETUJUI)->count();
+        $suratDitolak = PengajuanSurat::where('status', PengajuanSurat::STATUS_DITOLAK)->count();
 
         $pengaduanBaru = Pengaduan::where('status', Pengaduan::STATUS_BARU)->count();
         $pengaduanDidisposisikan = Pengaduan::where('status', Pengaduan::STATUS_DIDISPOSISIKAN)->count();
@@ -51,11 +52,13 @@ class DashboardService
             ->where('status_akun', User::STATUS_AKTIF)
             ->count();
 
-        $tahunApbdes = 2026;
-        $belanjaQuery = AnggaranDesa::where('tahun', $tahunApbdes)
-            ->where('jenis', 'belanja');
+        $tahunApbdes = (int) (AnggaranDesa::where('jenis', 'belanja')->max('tahun')
+            ?: AnggaranDesa::max('tahun')
+            ?: now('Asia/Jakarta')->format('Y'));
 
-        $totalAnggaranBelanja = (float) $belanjaQuery->sum('anggaran');
+        $totalAnggaranBelanja = (float) AnggaranDesa::where('tahun', $tahunApbdes)
+            ->where('jenis', 'belanja')
+            ->sum('anggaran');
         $totalRealisasiBelanja = (float) AnggaranDesa::where('tahun', $tahunApbdes)
             ->where('jenis', 'belanja')
             ->sum('realisasi');
@@ -63,6 +66,30 @@ class DashboardService
         $persentaseRealisasi = $totalAnggaranBelanja > 0
             ? round(($totalRealisasiBelanja / $totalAnggaranBelanja) * 100, 1)
             : 0.0;
+
+        $apbdesPerBidang = AnggaranDesa::query()
+            ->selectRaw('bidang, SUM(anggaran) as total_anggaran, SUM(realisasi) as total_realisasi, COUNT(*) as jumlah_pos')
+            ->where('tahun', $tahunApbdes)
+            ->where('jenis', 'belanja')
+            ->groupBy('bidang')
+            ->orderByDesc('total_anggaran')
+            ->limit(5)
+            ->get()
+            ->map(function ($row): array {
+                $anggaran = (float) $row->total_anggaran;
+                $realisasi = (float) $row->total_realisasi;
+                $persentase = $anggaran > 0 ? round(($realisasi / $anggaran) * 100, 1) : 0.0;
+
+                return [
+                    'bidang' => (string) $row->bidang,
+                    'total_anggaran' => $anggaran,
+                    'total_realisasi' => $realisasi,
+                    'persentase' => $persentase,
+                    'jumlah_pos' => (int) $row->jumlah_pos,
+                ];
+            })
+            ->values()
+            ->all();
 
         $antreanSuratQuery = PengajuanSurat::with(['jenisSurat', 'penduduk', 'user']);
 
@@ -88,6 +115,14 @@ class DashboardService
 
         return [
             'is_kades' => $isKades,
+            'fokus_hari_ini' => [
+                'total_tindakan' => $isKades
+                    ? $suratMenungguPersetujuan
+                    : ($suratMenungguVerifikasi + $pengaduanBaru + $akunMenunggu),
+                'surat_menunggu' => $isKades ? $suratMenungguPersetujuan : $suratMenungguVerifikasi,
+                'pengaduan_baru' => $pengaduanBaru,
+                'akun_menunggu' => $akunMenunggu,
+            ],
             'kpi' => [
                 'antrean_utama' => [
                     'label' => $isKades ? 'Menunggu Persetujuan' : 'Menunggu Verifikasi',
@@ -110,16 +145,27 @@ class DashboardService
                     'nilai' => $akunMenunggu,
                     'keterangan' => "{$wargaAktif} akun warga berstatus aktif",
                     'ikon' => 'user-check',
-                    'rute' => $isKades ? route('admin.pengguna.index') : route('admin.penduduk.index'),
+                    'rute' => $isKades
+                        ? route('admin.pengguna.index')
+                        : route('admin.penduduk.index', ['tab' => 'verifikasi']),
                 ],
                 'apbdes' => [
                     'tahun' => $tahunApbdes,
                     'persentase' => $persentaseRealisasi,
                     'total_anggaran' => $totalAnggaranBelanja,
                     'total_realisasi' => $totalRealisasiBelanja,
-                    'rute' => route('admin.anggaran.index'),
+                    'rute' => route('admin.anggaran.index', ['tahun' => $tahunApbdes]),
                 ],
             ],
+            'surat_ringkasan' => [
+                'menunggu_verifikasi' => $suratMenungguVerifikasi,
+                'perlu_perbaikan' => $suratPerluPerbaikan,
+                'menunggu_persetujuan' => $suratMenungguPersetujuan,
+                'disetujui' => $suratDisetujui,
+                'ditolak' => $suratDitolak,
+                'total' => $suratMenungguVerifikasi + $suratPerluPerbaikan + $suratMenungguPersetujuan + $suratDisetujui + $suratDitolak,
+            ],
+            'apbdes_per_bidang' => $apbdesPerBidang,
             'antrean_surat' => $antreanSuratTerbaru,
             'pengaduan_terbaru' => $pengaduanTerbaru,
         ];

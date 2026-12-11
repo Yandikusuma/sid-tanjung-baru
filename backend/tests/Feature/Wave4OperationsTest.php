@@ -51,12 +51,11 @@ class Wave4OperationsTest extends TestCase
             'status' => Pengaduan::STATUS_BARU,
         ]);
 
-        // Kades can monitor (200) but cannot mutate (403)
-        $this->actingAs($this->kades)->get('/admin/pengaduan/'.$aduan->id)->assertOk();
-        $this->actingAs($this->kades)->post('/admin/pengaduan/'.$aduan->id.'/disposisi', [
-            'ditugaskan_ke' => $this->kadus1->id,
-            'instruksi' => 'Cek lokasi segera.',
-        ])->assertStatus(403);
+        // UC-18: Kades & Staf sama-sama dapat melihat panel tindak lanjut & melakukan disposisi/tanggapan
+        $this->actingAs($this->kades)
+            ->get('/admin/pengaduan/'.$aduan->id)
+            ->assertOk()
+            ->assertSee('Panel Tindak Lanjut Perangkat Desa');
 
         // Staf disposes complaint to active Kadus I
         $this->actingAs($this->staf)->post('/admin/pengaduan/'.$aduan->id.'/disposisi', [
@@ -90,6 +89,36 @@ class Wave4OperationsTest extends TestCase
             'entitas' => 'pengaduan',
             'entitas_id' => $aduan->id,
         ]);
+
+        // UC-18: Kepala Desa juga dapat mendisposisikan & menanggapi langsung pengaduan warga
+        $aduanKades = Pengaduan::create([
+            'kode_pengaduan' => 'ADU-2026-9011',
+            'user_id' => $this->warga1->id,
+            'kategori' => 'Infrastruktur',
+            'judul' => '[DATA SIMULASI] Lampu Jalan Mati Simpang Masjid',
+            'deskripsi' => '[DATA SIMULASI] Lampu penerangan jalan padam sejak dua malam terakhir.',
+            'lokasi' => 'Simpang Masjid Dusun I',
+            'rt' => '001',
+            'dusun' => 'Dusun I',
+            'status' => Pengaduan::STATUS_BARU,
+        ]);
+
+        $this->actingAs($this->kades)->post('/admin/pengaduan/'.$aduanKades->id.'/disposisi', [
+            'ditugaskan_ke' => $this->kadus1->id,
+            'instruksi' => 'Segera cek lampu jalan dan laporkan kebutuhan penggantian.',
+        ])->assertRedirect(route('admin.pengaduan.show', $aduanKades))
+            ->assertSessionHas('toast_success');
+
+        $this->assertSame(Pengaduan::STATUS_DIDISPOSISIKAN, $aduanKades->fresh()->status);
+        $this->assertSame($this->kades->id, $aduanKades->fresh()->didisposisikan_oleh);
+
+        $this->actingAs($this->kades)->post('/admin/pengaduan/'.$aduanKades->id.'/tanggapi', [
+            'status' => 'selesai',
+            'pesan' => 'Lampu jalan telah diganti melalui koordinasi Kepala Desa.',
+        ])->assertRedirect(route('admin.pengaduan.show', $aduanKades))
+            ->assertSessionHas('toast_success');
+
+        $this->assertSame(Pengaduan::STATUS_SELESAI, $aduanKades->fresh()->status);
     }
 
     public function test_staf_can_respond_directly_with_private_proof_photo_and_auth_streaming(): void
@@ -274,18 +303,55 @@ class Wave4OperationsTest extends TestCase
         }
     }
 
-    public function test_kepala_desa_can_manage_petugas_and_view_audit_logs_while_staf_gets_403(): void
+    public function test_both_admin_roles_can_manage_petugas_with_kades_protection_while_audit_logs_stay_kades_only(): void
     {
-        // Staf forbidden on all pengguna & log-aktivitas routes
-        $this->actingAs($this->staf)->get('/admin/pengguna')->assertStatus(403);
-        $this->actingAs($this->staf)->get('/admin/pengguna/tambah')->assertStatus(403);
-        $this->actingAs($this->staf)->post('/admin/pengguna', [])->assertStatus(403);
+        // Log Aktivitas tetap khusus Kepala Desa (Staf -> 403)
         $this->actingAs($this->staf)->get('/admin/log-aktivitas')->assertStatus(403);
 
         // Kades views log-aktivitas
         $this->actingAs($this->kades)->get('/admin/log-aktivitas')
             ->assertOk()
             ->assertSee('Jejak Audit Aktivitas Sistem');
+
+        // UC-19: Staf Desa dapat membuka & membuat akun rt_kadus/staf_desa,
+        // tetapi TIDAK BOLEH membuat/mengubah/menonaktifkan akun kepala_desa.
+        $this->actingAs($this->staf)->get('/admin/pengguna')->assertOk();
+        $this->actingAs($this->staf)->get('/admin/pengguna/tambah')->assertOk();
+
+        $this->actingAs($this->staf)->from('/admin/pengguna/tambah')->post('/admin/pengguna', [
+            'nama' => 'Percobaan Kades Palsu',
+            'email' => 'fakekades@tanjungbaru.test',
+            'role' => User::ROLE_KEPALA_DESA,
+            'status_akun' => User::STATUS_AKTIF,
+            'password' => 'PetugasAman2026!',
+            'password_confirmation' => 'PetugasAman2026!',
+        ])->assertRedirect('/admin/pengguna/tambah')
+            ->assertSessionHasErrors('role');
+
+        $this->actingAs($this->staf)->get('/admin/pengguna/'.$this->kades->id.'/ubah')->assertStatus(403);
+        $this->actingAs($this->staf)->put('/admin/pengguna/'.$this->kades->id, [
+            'nama' => 'Dibajak Staf',
+            'email' => $this->kades->email,
+            'role' => User::ROLE_STAF_DESA,
+            'status_akun' => User::STATUS_NONAKTIF,
+        ])->assertStatus(403);
+        $this->actingAs($this->staf)->post('/admin/pengguna/'.$this->kades->id.'/toggle-status')->assertStatus(403);
+        $this->assertSame(User::STATUS_AKTIF, $this->kades->fresh()->status_akun);
+
+        // Staf creates a new staf_desa operator account
+        $this->actingAs($this->staf)->post('/admin/pengguna', [
+            'nama' => 'Dina Marlina [DATA SIMULASI]',
+            'email' => 'staf2@tanjungbaru.test',
+            'no_hp' => '081266667777',
+            'role' => User::ROLE_STAF_DESA,
+            'status_akun' => User::STATUS_AKTIF,
+            'password' => 'PetugasAman2026!',
+            'password_confirmation' => 'PetugasAman2026!',
+        ])->assertRedirect(route('admin.pengguna.index'))
+            ->assertSessionHas('toast_success');
+
+        $staf2 = User::where('email', 'staf2@tanjungbaru.test')->firstOrFail();
+        $this->assertSame(User::ROLE_STAF_DESA, $staf2->role);
 
         // Kades creates new rt_kadus account
         $this->actingAs($this->kades)->post('/admin/pengguna', [
@@ -340,6 +406,7 @@ class Wave4OperationsTest extends TestCase
             '/admin/informasi-publik',
             '/admin/anggaran',
             '/admin/laporan',
+            '/admin/pengguna',
             '/admin/profil',
         ] as $uri) {
             $this->actingAs($this->staf)->get($uri)->assertOk();
@@ -348,7 +415,6 @@ class Wave4OperationsTest extends TestCase
         // All Kades-exclusive screens render 200 for kepala_desa
         foreach ([
             '/admin/persetujuan',
-            '/admin/pengguna',
             '/admin/log-aktivitas',
         ] as $uri) {
             $this->actingAs($this->kades)->get($uri)->assertOk();

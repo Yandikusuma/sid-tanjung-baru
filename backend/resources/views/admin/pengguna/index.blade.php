@@ -95,14 +95,18 @@
                         <td class="whitespace-nowrap">
                             <div class="flex items-center gap-2">
                                 <x-ui.button variant="outline" :href="route('admin.pengguna.edit', $akun)" icon="pencil">Ubah</x-ui.button>
-                                <button
-                                    type="button"
-                                    data-modal-open="modal-toggle-user-{{ $akun->id }}"
-                                    class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[8px] border text-[13px] font-semibold transition-snappy cursor-pointer {{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'border-[#F3CBC9] bg-[#FCECEB] text-[#9A2E2A] hover:bg-[#F9DCDA]' : 'border-[#C9E2CF] bg-[#EAF3EC] text-[#235334] hover:bg-[#D9ECDD]' }}"
-                                >
-                                    <i data-lucide="{{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'user-x' : 'user-check' }}" class="w-4 h-4" aria-hidden="true"></i>
-                                    <span>{{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'Nonaktifkan' : 'Aktifkan' }}</span>
-                                </button>
+                                @if ((int) $akun->id === (int) auth()->id())
+                                    <x-ui.badge variant="neutral" icon="user-check" label="Akun Anda" />
+                                @else
+                                    <button
+                                        type="button"
+                                        data-modal-open="modal-toggle-user-{{ $akun->id }}"
+                                        class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[8px] border text-[13px] font-semibold transition-snappy cursor-pointer {{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'border-[#F3CBC9] bg-[#FCECEB] text-[#9A2E2A] hover:bg-[#F9DCDA]' : 'border-[#C9E2CF] bg-[#EAF3EC] text-[#235334] hover:bg-[#D9ECDD]' }}"
+                                    >
+                                        <i data-lucide="{{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'user-x' : 'user-check' }}" class="w-4 h-4" aria-hidden="true"></i>
+                                        <span>{{ $akun->status_akun === \App\Models\User::STATUS_AKTIF ? 'Nonaktifkan' : 'Aktifkan' }}</span>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -116,19 +120,21 @@
     </x-ui.card>
 
     @foreach ($penggunaList as $akun)
-        @php($isAktif = $akun->status_akun === \App\Models\User::STATUS_AKTIF)
-        <x-ui.modal-confirm
-            :id="'modal-toggle-user-' . $akun->id"
-            :title="$isAktif ? 'Nonaktifkan Akun Petugas?' : 'Aktifkan Kembali Akun Petugas?'"
-            :message="$isAktif
-                ? 'Akun ' . $akun->nama . ' akan dinonaktifkan dan seluruh sesi API-nya segera dicabut.'
-                : 'Akun ' . $akun->nama . ' akan diaktifkan kembali sesuai perannya.'"
-            :action="route('admin.pengguna.toggle-status', $akun)"
-            method="POST"
-            :confirmText="$isAktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'"
-            :variant="$isAktif ? 'danger' : 'primary'"
-            :icon="$isAktif ? 'user-x' : 'user-check'"
-        />
+        @if ((int) $akun->id !== (int) auth()->id())
+            @php($isAktif = $akun->status_akun === \App\Models\User::STATUS_AKTIF)
+            <x-ui.modal-confirm
+                :id="'modal-toggle-user-' . $akun->id"
+                :title="$isAktif ? 'Nonaktifkan Akun Petugas?' : 'Aktifkan Kembali Akun Petugas?'"
+                :message="$isAktif
+                    ? 'Akun ' . $akun->nama . ' akan dinonaktifkan dan seluruh sesi API-nya segera dicabut.'
+                    : 'Akun ' . $akun->nama . ' akan diaktifkan kembali sesuai perannya.'"
+                :action="route('admin.pengguna.toggle-status', $akun)"
+                method="POST"
+                :confirmText="$isAktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'"
+                :variant="$isAktif ? 'danger' : 'primary'"
+                :icon="$isAktif ? 'user-x' : 'user-check'"
+            />
+        @endif
     @endforeach
 </div>
 @endsection

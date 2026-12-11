@@ -104,7 +104,7 @@ class PengaduanController extends Controller
             'pengaduan' => $pengaduan,
             'rtKadusList' => $rtKadusList,
             'latestProofTanggapan' => $latestProofTanggapan,
-            'isStaf' => $request->user()?->role === User::ROLE_STAF_DESA,
+            'canManage' => in_array($request->user()?->role, [User::ROLE_STAF_DESA, User::ROLE_KEPALA_DESA], true),
         ]);
     }
 

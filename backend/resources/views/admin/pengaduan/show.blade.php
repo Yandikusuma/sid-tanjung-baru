@@ -154,9 +154,9 @@
 
         {{-- Right Column (5 cols): Sticky Action Panel --}}
         <div class="lg:col-span-5 lg:sticky lg:top-[80px]">
-            @if ($isStaf && ! $isFinal)
+            @if ($canManage && ! $isFinal)
                 <x-ui.card
-                    title="Panel Tindak Lanjut Staf Desa"
+                    title="Panel Tindak Lanjut Perangkat Desa"
                     subtitle="Disposisikan ke RT/Kepala Dusun sesuai wilayah atau tangani langsung."
                 >
                     @if ($errors->any())
@@ -193,7 +193,7 @@
                                 <x-ui.empty-state
                                     icon="user-x"
                                     title="Belum ada akun RT / Kepala Dusun aktif"
-                                    description="Minta Kepala Desa menambahkan akun RT / Kepala Dusun melalui Manajemen Pengguna."
+                                    description="Tambahkan akun RT / Kepala Dusun aktif melalui menu Manajemen Pengguna."
                                 />
                             @else
                                 <form method="POST" action="{{ route('admin.pengaduan.disposisi', $pengaduan) }}" class="space-y-4" data-disable-on-submit>
@@ -250,7 +250,7 @@
 
                                 <x-ui.textarea
                                     name="pesan"
-                                    label="Tanggapan Resmi Staf Desa"
+                                    label="Tanggapan Resmi Perangkat Desa"
                                     rows="3"
                                     placeholder="Jelaskan progres penanganan, hasil penyelesaian, atau alasan penolakan..."
                                     required
@@ -290,11 +290,6 @@
                                 <span class="font-semibold text-[#222A23] tabular-nums-strict">
                                     {{ $pengaduan->selesai_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
                                 </span>
-                            </div>
-                        @endif
-                        @if (! $isStaf)
-                            <div class="pt-2 border-t border-[#EFECE3]">
-                                <x-ui.badge variant="neutral" icon="eye" label="Mode Pemantauan Kepala Desa" />
                             </div>
                         @endif
                     </div>

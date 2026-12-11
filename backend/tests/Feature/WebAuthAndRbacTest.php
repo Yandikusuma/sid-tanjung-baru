@@ -159,7 +159,6 @@ class WebAuthAndRbacTest extends TestCase
 
         $kadesOnlyRoutes = [
             '/admin/persetujuan',
-            '/admin/pengguna',
             '/admin/log-aktivitas',
         ];
 
@@ -172,6 +171,22 @@ class WebAuthAndRbacTest extends TestCase
             $kadesResponse = $this->actingAs($kades)->get($uri);
             $kadesResponse->assertOk();
         }
+
+        // UC-19: Manajemen Pengguna dapat diakses Staf Desa & Kepala Desa,
+        // namun akun Kepala Desa dilindungi 403 dari modifikasi Staf Desa.
+        $this->actingAs($staf)->get('/admin/pengguna')->assertOk();
+        $this->actingAs($kades)->get('/admin/pengguna')->assertOk();
+
+        $this->actingAs($staf)->get('/admin/pengguna/'.$kades->id.'/ubah')->assertStatus(403);
+        $this->actingAs($staf)->put('/admin/pengguna/'.$kades->id, [
+            'nama' => 'Coba Ubah Kades',
+            'email' => $kades->email,
+            'role' => User::ROLE_STAF_DESA,
+            'status_akun' => User::STATUS_NONAKTIF,
+        ])->assertStatus(403);
+        $this->actingAs($staf)->post('/admin/pengguna/'.$kades->id.'/toggle-status')->assertStatus(403);
+        $this->assertSame(User::ROLE_KEPALA_DESA, $kades->fresh()->role);
+        $this->assertSame(User::STATUS_AKTIF, $kades->fresh()->status_akun);
     }
 
     public function test_admin_can_update_profile_and_password_with_audit_logs(): void

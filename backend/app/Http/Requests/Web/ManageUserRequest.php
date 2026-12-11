@@ -10,7 +10,18 @@ class ManageUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        $user = $this->user();
+        if ($user === null || ! in_array($user->role, [User::ROLE_STAF_DESA, User::ROLE_KEPALA_DESA], true)) {
+            return false;
+        }
+
+        /** @var User|null $pengguna */
+        $pengguna = $this->route('pengguna');
+        if ($pengguna !== null && $pengguna->role === User::ROLE_KEPALA_DESA) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

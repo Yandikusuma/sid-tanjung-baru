@@ -1,33 +1,41 @@
 # REQUIREMENTS.md — Kebutuhan Fungsional, Jenis Surat & State Machine
 
-Dokumen ini mengunci 20 Use Cases (`UC-01`–`UC-20`), 7 jenis surat dinamis awal, serta aturan transisi status (state machine) resmi pada **SID Tanjung Baru**.
+Dokumen ini mengunci 21 Use Cases (`UC-01`–`UC-21`), 7 jenis surat dinamis awal, serta aturan transisi status (state machine) resmi pada **SID Tanjung Baru** sesuai diagram Use Case final.
 
 ---
 
-## 1. Daftar Use Case (`UC-01` s.d. `UC-20`)
+## 1. Daftar Use Case (`UC-01` s.d. `UC-21`)
+
+### A. Aplikasi Mobile Android & Verifikasi Publik (`UC-01` s.d. `UC-11`)
 
 | Kode | Nama Use Case | Aktor Utama | Platform | Deskripsi Singkat & Kriteria Penerimaan |
 |---|---|---|---|---|
 | `UC-01` | Registrasi Akun Warga | `masyarakat` | Mobile | Warga mendaftar dengan NIK (16 digit), nama, email, no. HP, dan kata sandi. Sistem mencocokkan NIK pada tabel `penduduk`; akun dibuat dengan `status_akun = menunggu`. |
 | `UC-02` | Login & Autentikasi Role | Semua 4 Role | Web & Mobile | Login email/NIK + kata sandi. Hanya akun berstatus `aktif` yang diizinkan masuk. Web menggunakan Session+CSRF (`staf_desa`, `kepala_desa`); Mobile menggunakan Sanctum Bearer Token dan mengarahkan otomatis ke shell `masyarakat` atau `rt_kadus`. |
-| `UC-03` | Manajemen Profil & Ubah Kata Sandi | Semua 4 Role | Web & Mobile | Pengguna memperbarui nama tampilan/no. HP/email (tervalidasi unik) dan mengganti kata sandi dengan verifikasi kata sandi lama. |
-| `UC-04` | Manajemen Data Master Penduduk | `staf_desa` | Web | CRUD data penduduk (NIK unik, No. KK, biodata, RT/RW/Dusun, status penduduk), pencarian, dan filter wilayah. |
-| `UC-05` | Verifikasi & Manajemen Status Akun | `staf_desa` | Web | Menyetujui aktivasi akun warga (`menunggu` -> `aktif`), menonaktifkan/mengaktifkan kembali (`aktif` <-> `nonaktif`), serta membuat/mengelola akun `rt_kadus`. |
-| `UC-06` | Pengelolaan Jenis Surat Dinamis | `staf_desa` | Web | Mengelola konfigurasi 7 jenis surat awal (dan penambahan jenis surat baru): kode, nama, format nomor, syarat lampiran JSON, skema form JSON, dan status aktif. |
-| `UC-07` | Pengajuan Surat Online | `masyarakat` | Mobile | Warga memilih jenis surat aktif, mengisi formulir dinamis + keperluan, dan mengunggah lampiran (KTP/KK/pendukung, maks 5 MB JPG/PNG/PDF) ke private storage. Status awal: `menunggu_verifikasi`. |
-| `UC-08` | Verifikasi Administrasi & Permintaan Perbaikan Surat | `staf_desa` | Web | Staf memeriksa data & lampiran surat; dapat mengembalikan ke `perlu_perbaikan` (**wajib** mengisi `catatan_staf`) atau meneruskan ke `menunggu_persetujuan`. Setiap aksi tercatat di `riwayat_status_surat` dan memicu `notifikasi`. |
-| `UC-09` | Perbaikan & Kirim Ulang Surat | `masyarakat` | Mobile | Saat status `perlu_perbaikan`, warga membaca `catatan_staf`, memperbarui isian dan/atau mengganti/menambah lampiran, lalu mengirim ulang sehingga status kembali ke `menunggu_verifikasi`. |
-| `UC-10` | Persetujuan atau Penolakan Surat oleh Kepala Desa | `kepala_desa` | Web | Kepala Desa meninjau surat berstatus `menunggu_persetujuan`: (a) `disetujui` — sistem otomatis menerbitkan `nomor_surat`, `qr_token` (UUID v4), `kode_cetak` (6 karakter), dan file PDF di private storage; (b) `ditolak` — **wajib** mengisi `catatan_kades`. |
-| `UC-11` | Pemantauan Status, QR/Kode Cetak & Unduh PDF Surat | `masyarakat` | Mobile | Warga melihat lini masa status surat, membuka kartu QR `SIDTB:{qr_token}` dan `kode_cetak` 6 karakter, serta mengunduh PDF surat resmi untuk pengajuan berstatus `disetujui`. |
-| `UC-12` | Cetak Cepat Kantor Desa & Verifikasi Keaslian QR | `staf_desa`, Publik | Web & API | Staf memindai QR `SIDTB:{qr_token}` atau memasukkan `kode_cetak` 6 karakter di loket desa untuk mencetak PDF surat secara instan (menambah `dicetak_count`). Siapa pun dapat memverifikasi keaslian dokumen melalui `/api/v1/verifikasi-dokumen/{kode}` dengan NIK termasking. |
-| `UC-13` | Pengajuan Pengaduan & Aspirasi Warga | `masyarakat` | Mobile | Warga mengirim pengaduan (kategori, judul, deskripsi, lokasi, RT/Dusun, foto awal opsional maks 5 MB JPG/PNG). Status awal: `baru`. |
-| `UC-14` | Pengelolaan, Disposisi & Penanganan Langsung Pengaduan | `staf_desa` | Web | Staf meninjau pengaduan `baru`: dapat mendisposisikan ke `rt_kadus` (`didisposisikan`, mengisi `ditugaskan_ke` & `catatan_disposisi`), atau menangani langsung (`diproses` / `selesai` / `ditolak`). |
-| `UC-15` | Tindak Lanjut Lapangan & Bukti Penyelesaian | `rt_kadus` | Mobile | RT/Kepala Dusun melihat daftar disposisi khusus miliknya, mengubah status `didisposisikan` -> `diproses` -> `selesai`, menulis laporan lapangan, dan mengunggah **foto bukti penyelesaian** saat menyelesaikan pengaduan. |
-| `UC-16` | Pemantauan Riwayat & Tanggapan Pengaduan | `masyarakat`, `staf_desa`, `kepala_desa` | Web & Mobile | Menampilkan detail pengaduan beserta kronologi `tanggapan_pengaduan` dan foto bukti (diakses aman melalui endpoint terautentikasi). |
-| `UC-17` | Pengelolaan & Akses Profil Desa dan Informasi Publik | `staf_desa` (CRUD), `masyarakat` & `rt_kadus` (Baca) | Web & Mobile | Staf mengelola profil Desa Tanjung Baru serta artikel berita, pengumuman, dan agenda; warga & RT/Kadus mengaksesnya secara terstruktur di aplikasi mobile. |
-| `UC-18` | Pengelolaan & Transparansi Anggaran Desa (APBDes) | `staf_desa` (CRUD), `kepala_desa`/`masyarakat`/`rt_kadus` (Lihat) | Web & Mobile | Staf mengelola pos pendapatan, belanja, dan pembiayaan beserta realisasi per tahun anggaran; warga & pimpinan melihat ringkasan dan rincian serapan anggaran per tahun. |
-| `UC-19` | Notifikasi Polling & Heads-Up Lokal | Semua 4 Role | Web & Mobile | Setiap perubahan status akun, surat, pengaduan, atau disposisi membuat baris di tabel `notifikasi`. Aplikasi mobile melakukan polling periodik ke `/api/v1/notifikasi`, menampilkan badge belum dibaca + `flutter_local_notifications`, dan mendukung tandai dibaca. |
-| `UC-20` | Dashboard Eksekutif, Rekap Laporan & Log Aktivitas | `kepala_desa`, `staf_desa` | Web | Dashboard metrik real-time (dari query DB nyata, tanpa angka statis), rekap laporan layanan surat & pengaduan per periode, serta pencatatan audit pada tabel `log_aktivitas`. |
+| `UC-03` | Kelola Profil & Ubah Kata Sandi | Semua 4 Role | Web & Mobile | Pengguna memperbarui nama tampilan/no. HP serta mengganti kata sandi dengan verifikasi kata sandi lama. |
+| `UC-04` | Melihat Profil Desa & Informasi Publik | `masyarakat`, `rt_kadus` | Mobile | Warga dan RT/Kepala Dusun membaca Profil Resmi Desa Tanjung Baru serta artikel berita, pengumuman, dan agenda kegiatan berstatus `terbit`. |
+| `UC-05` | Melihat Transparansi Anggaran Desa (APBDes) | `masyarakat`, `rt_kadus` | Mobile | Warga dan RT/Kepala Dusun melihat ringkasan pendapatan, pagu belanja, realisasi, persentase serapan, dan rincian pos APBDes berstatus `terbit` per tahun anggaran. |
+| `UC-06` | Mengajukan Surat Administrasi Online | `masyarakat` | Mobile | Warga memilih jenis surat aktif, mengisi keperluan/formulir dinamis, dan mengunggah lampiran persyaratan (KTP/KK/pendukung, maks 5 MB JPG/PNG/PDF) ke private storage. Status awal: `menunggu_verifikasi`. |
+| `UC-07` | Memantau Status, Perbaikan Berkas, QR Cetak & Unduh PDF Surat | `masyarakat` | Mobile | Warga memantau lini masa status surat, mengirim ulang perbaikan saat status `perlu_perbaikan`, membuka kartu QR `SIDTB:{qr_token}` + `kode_cetak` 6 karakter, dan mengunduh PDF surat resmi saat `disetujui`. |
+| `UC-08` | Mengirim & Memantau Pengaduan Masyarakat | `masyarakat` | Mobile | Warga mengirim pengaduan (kategori, judul, deskripsi, lokasi, RT/Dusun, foto awal opsional maks 5 MB JPG/PNG) dengan status awal `baru` serta memantau riwayat tanggapan dan foto bukti penyelesaian. |
+| `UC-09` | Verifikasi Keaslian Dokumen QR Code | `masyarakat`, `rt_kadus`, Publik | Mobile & Web Publik | Siapa pun dapat memindai QR `SIDTB:{qr_token}` atau memasukkan `kode_cetak` melalui halaman `/verifikasi` maupun API `/api/v1/verifikasi-dokumen/{kode}` untuk mengecek keabsahan surat dengan NIK dan nama termasking. |
+| `UC-10` | Menerima & Membaca Notifikasi Lokal | `masyarakat`, `rt_kadus` | Mobile | Setiap perubahan status akun, surat, pengaduan, atau disposisi dicatat di tabel `notifikasi`. Aplikasi mobile melakukan polling inkremental (`?after_id=`), menampilkan heads-up lokal via `flutter_local_notifications`, dan mendukung tandai dibaca. |
+| `UC-11` | Menerima Disposisi & Tindak Lanjut Lapangan | `rt_kadus` | Mobile | RT/Kepala Dusun melihat daftar disposisi khusus miliknya, mengubah status `didisposisikan` -> `diproses` -> `selesai`, menulis laporan lapangan, dan wajib mengunggah **foto bukti penyelesaian** saat menyelesaikan pengaduan. |
+
+### B. Web Portal Admin Perangkat Desa (`UC-12` s.d. `UC-21`)
+
+| Kode | Nama Use Case | Aktor Utama | Platform | Deskripsi Singkat & Kriteria Penerimaan |
+|---|---|---|---|---|
+| `UC-12` | Mengelola Data Penduduk & Verifikasi Akun Warga | `staf_desa` (CRUD & Aktivasi), `kepala_desa` (Lihat) | Web | CRUD data master penduduk (NIK unik, No. KK, biodata, RT/RW/Dusun), serta verifikasi aktivasi akun warga (`menunggu` -> `aktif`) dan penonaktifan/aktivasi ulang (`aktif` <-> `nonaktif`). |
+| `UC-13` | Mengelola Master Jenis Surat Dinamis | `staf_desa` (CRUD), `kepala_desa` (Lihat) | Web | Mengelola konfigurasi 7 jenis surat awal dan penambahan jenis surat baru: kode, nama, format nomor, persyaratan, estimasi hari, dan status aktif. |
+| `UC-14` | Verifikasi Pengajuan Surat & Cetak Cepat QR | `staf_desa` (Verifikasi & Cetak Cepat), `kepala_desa` (Lihat & Cetak) | Web | Staf memeriksa kelengkapan pengajuan surat (`perlu_perbaikan` dengan `catatan_staf` wajib, atau teruskan ke `menunggu_persetujuan`) serta melayani cetak cepat loket melalui pemindaian QR `SIDTB:{qr_token}` atau `kode_cetak` 6 karakter (menambah `dicetak_count`). |
+| `UC-15` | Mengelola Profil Desa & Informasi Publik | `staf_desa` (CRUD), `kepala_desa` (Lihat) | Web | Staf mengelola profil resmi Desa Tanjung Baru serta CRUD artikel berita, pengumuman, dan agenda kegiatan (`draft`/`terbit`/`arsip`); Kepala Desa memantau dalam mode lihat saja. |
+| `UC-16` | Mengelola Transparansi Anggaran Desa (APBDes) | `staf_desa` (CRUD), `kepala_desa` (Lihat) | Web | Staf mengelola pos pendapatan dan belanja desa beserta pagu anggaran, realisasi, dan status publikasi per tahun anggaran; Kepala Desa memantau ringkasan dan rincian serapan. |
+| `UC-17` | Melihat Dashboard Perangkat Desa & Log Aktivitas Audit | `staf_desa` (Dashboard), `kepala_desa` (Dashboard & Log Aktivitas) | Web | Dashboard operasional real-time (KPI surat, pengaduan, akun menunggu, serapan APBDes per bidang dari query DB nyata). Khusus `kepala_desa` dapat memantau jejak audit lengkap pada `log_aktivitas` (`/admin/log-aktivitas`). |
+| `UC-18` | Mengelola & Disposisi Pengaduan | `staf_desa`, `kepala_desa` | Web | Baik Staf Desa maupun Kepala Desa dapat meninjau pengaduan warga, mendisposisikan ke akun `rt_kadus` aktif (`didisposisikan`), atau menangani langsung (`diproses` / `selesai` / `ditolak`) disertai tanggapan dan foto bukti opsional. |
+| `UC-19` | Kelola Pengguna & Cetak Laporan | `staf_desa`, `kepala_desa` | Web | Kedua peran mengelola akun petugas (`staf_desa` dan `rt_kadus`) pada `/admin/pengguna` — dengan proteksi ketat bahwa akun `kepala_desa` tidak dapat dibuat, diubah, atau dinonaktifkan — serta mencetak/mengunduh Laporan Rekapitulasi PDF 3 kategori (`surat`, `pengaduan`, `anggaran`). |
+| `UC-20` | Menyetujui Surat & Generate QR | `kepala_desa` | Web | Khusus Kepala Desa meninjau pratinjau draf PDF dan memutus pengajuan `menunggu_persetujuan`: (a) `disetujui` — otomatis menerbitkan `nomor_surat`, `qr_token` (UUID v4), `kode_cetak` 6 karakter, dan file PDF di private storage; (b) `ditolak` — **wajib** mengisi `catatan_kades`. |
+| `UC-21` | Logout | Semua 4 Role | Web & Mobile | Mengakhiri sesi autentikasi secara aman: mencabut sesi & regenerasi token CSRF pada Web Admin atau menghapus Sanctum personal access token aktif pada Mobile API, disertai pencatatan pada `log_aktivitas`. |
 
 ---
 
@@ -62,7 +70,8 @@ Seluruh transisi status **WAJIB** divalidasi di `backend/app/Services/`. Transis
 
 Aturan:
 - Registrasi mandiri `masyarakat` selalu dimulai di `menunggu` (tidak bisa login sampai diaktifkan).
-- Hanya `staf_desa` yang dapat mengubah `menunggu` -> `aktif` serta `aktif` <-> `nonaktif`.
+- Hanya `staf_desa` yang dapat memverifikasi aktivasi akun warga (`menunggu` -> `aktif`) dan mengubah status akun warga (`aktif` <-> `nonaktif`) melalui `UC-12`.
+- Baik `staf_desa` maupun `kepala_desa` dapat membuat, mengubah, dan mengaktifkan/menonaktifkan akun petugas (`staf_desa` dan `rt_kadus`) melalui `UC-19`, namun akun ber-role `kepala_desa` dilindungi secara ketat (tidak dapat dibuat, diubah, atau dinonaktifkan melalui modul Manajemen Pengguna) dan pengguna tidak dapat menonaktifkan akunnya sendiri.
 - Saat akun diubah ke `nonaktif`, seluruh personal access token Sanctum miliknya harus dicabut (revoked).
 - Status tidak dapat dikembalikan dari `aktif`/`nonaktif` ke `menunggu`.
 
@@ -122,12 +131,12 @@ didisposisikan ----(RT/Kadus Mulai Tindak Lanjut Lapangan)----------------------
 ```
 
 Aturan:
-- Jalur Disposisi RT/Kadus:
-  1. `baru` -> `didisposisikan`: dilakukan `staf_desa`, **wajib** menentukan `ditugaskan_ke` (user ber-role `rt_kadus` aktif) dan `catatan_disposisi`.
-  2. `didisposisikan` -> `diproses`: dilakukan `rt_kadus` yang ditugaskan (atau `staf_desa`), menambahkan catatan pada `tanggapan_pengaduan`.
-  3. `diproses` (atau `didisposisikan`) -> `selesai`: dilakukan `rt_kadus` yang ditugaskan (wajib melampirkan **foto bukti penyelesaian** pada `tanggapan_pengaduan.foto_penyelesaian_path` dan pesan penyelesaian) atau `staf_desa`.
-- Jalur Penanganan Langsung Staf Desa (tanpa disposisi):
-  1. `baru` -> `diproses` -> `selesai` (atau `baru` -> `selesai` dengan tanggapan resmi staf).
-  2. `baru` (atau `diproses`) -> `ditolak`: dilakukan `staf_desa` dengan **wajib** mengisi `catatan_penolakan`.
+- Jalur Disposisi RT/Kadus (`UC-18` & `UC-11`):
+  1. `baru` -> `didisposisikan`: dilakukan oleh `staf_desa` atau `kepala_desa`, **wajib** menentukan `ditugaskan_ke` (user ber-role `rt_kadus` aktif) dan `catatan_disposisi`.
+  2. `didisposisikan` -> `diproses`: dilakukan `rt_kadus` yang ditugaskan (atau `staf_desa`/`kepala_desa`), menambahkan catatan pada `tanggapan_pengaduan`.
+  3. `diproses` (atau `didisposisikan`) -> `selesai`: dilakukan `rt_kadus` yang ditugaskan (wajib melampirkan **foto bukti penyelesaian** pada `tanggapan_pengaduan.foto_penyelesaian_path` dan pesan penyelesaian) atau `staf_desa`/`kepala_desa`.
+- Jalur Penanganan Langsung Perangkat Desa (`UC-18`, tanpa disposisi):
+  1. `baru` -> `diproses` -> `selesai` (atau `baru` -> `selesai` dengan tanggapan resmi `staf_desa` atau `kepala_desa`).
+  2. `baru` (atau `diproses`) -> `ditolak`: dilakukan `staf_desa` atau `kepala_desa` dengan **wajib** mengisi `catatan_penolakan`.
 - `selesai` dan `ditolak` bersifat **final**.
 - Setiap perubahan status wajib mencatat baris di `tanggapan_pengaduan`, `notifikasi`, dan `log_aktivitas`.

@@ -19,6 +19,23 @@
         'pengaduan_aktif' => 0,
     ];
 
+    $nowWib = now('Asia/Jakarta');
+    $hariMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    $bulanMap = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $tanggalHariIni = sprintf(
+        '%s, %d %s %d',
+        $hariMap[(int) $nowWib->format('w')],
+        (int) $nowWib->format('j'),
+        $bulanMap[(int) $nowWib->format('n')],
+        (int) $nowWib->format('Y')
+    );
+
+    $cleanNameForInitials = trim((string) preg_replace('/\[[^\]]*\]/', '', (string) ($currentUser?->nama ?? '')));
+    $nameTokens = array_values(array_filter(preg_split('/\s+/', $cleanNameForInitials) ?: []));
+    $userInitials = count($nameTokens) >= 2
+        ? mb_strtoupper(mb_substr($nameTokens[0], 0, 1) . mb_substr($nameTokens[1], 0, 1))
+        : mb_strtoupper(mb_substr($cleanNameForInitials ?: 'AD', 0, 2));
+
     $navGroups = [
         [
             'label' => 'Utama',
@@ -52,7 +69,7 @@
                     'visible' => $isKades,
                 ],
                 [
-                    'label' => 'Pengaduan Masyarakat',
+                    'label' => 'Pengaduan Warga',
                     'route' => 'admin.pengaduan.index',
                     'pattern' => 'admin.pengaduan.*',
                     'icon' => 'message-square-warning',
@@ -115,7 +132,7 @@
                     'pattern' => 'admin.pengguna.*',
                     'icon' => 'shield-check',
                     'badge' => null,
-                    'visible' => $isKades,
+                    'visible' => true,
                 ],
                 [
                     'label' => 'Log Aktivitas',
@@ -148,18 +165,20 @@
     {{-- Sidebar (256px desktop, collapsible drawer mobile) --}}
     <aside
         id="admin-sidebar"
-        class="fixed inset-y-0 left-0 z-40 w-[256px] shrink-0 bg-[#263D2D] text-[#F6F3EB] flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out"
+        class="fixed inset-y-0 left-0 z-40 w-[256px] shrink-0 bg-[#263D2D] text-[#F6F3EB] flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out border-r border-[#1D3023]"
         aria-label="Navigasi Portal Admin"
     >
-        {{-- Brand Header --}}
-        <div class="h-[60px] px-4 flex items-center justify-between border-b border-[#FFFDF7]/10 shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0">
-                <div class="flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FFFDF7]/12 border border-[#FFFDF7]/20 text-[#FFFDF7] text-[12px] font-bold tracking-wider shrink-0">
-                    SID
+        {{-- Brand Header with Subtle Gold Hairline Ring --}}
+        <div class="h-[64px] px-4 flex items-center justify-between border-b border-[#FFFDF7]/10 shrink-0">
+            <a href="{{ route('admin.dashboard') }}" class="group flex items-center gap-3 min-w-0">
+                <div class="p-[2px] rounded-[10px] border border-[#AE8546]/55 bg-[#FFFDF7]/[0.04] shrink-0 transition-snappy group-hover:border-[#AE8546]">
+                    <div class="flex items-center justify-center w-8 h-8 rounded-[7px] bg-[#FFFDF7]/[0.11] border border-[#FFFDF7]/15 text-[#FFFDF7] text-[11px] font-bold tracking-[0.09em]">
+                        SID
+                    </div>
                 </div>
                 <div class="min-w-0">
                     <p class="text-[14px] font-bold text-[#FFFDF7] leading-tight truncate">Desa Tanjung Baru</p>
-                    <p class="text-[11px] text-[#F6F3EB]/70 leading-tight truncate">Kec. Bahar Selatan</p>
+                    <p class="text-[11px] text-[#E5C98F]/85 leading-tight truncate">Kec. Bahar Selatan</p>
                 </div>
             </a>
 
@@ -181,7 +200,7 @@
                 @endphp
                 @if (count($visibleItems) > 0)
                     <div>
-                        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#F6F3EB]/55">
+                        <p class="px-3 mb-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#F6F3EB]/45">
                             {{ $group['label'] }}
                         </p>
                         <ul class="space-y-1">
@@ -192,17 +211,17 @@
                                 <li>
                                     <a
                                         href="{{ route($item['route']) }}"
-                                        class="relative flex items-center justify-between gap-2.5 pl-3 pr-2.5 py-2.5 rounded-[8px] text-[14px] transition-snappy {{ $isActive ? 'bg-[#FFFDF7]/14 text-[#FFFDF7] font-semibold' : 'text-[#F6F3EB]/85 hover:bg-[#FFFDF7]/8 hover:text-[#FFFDF7] font-medium' }}"
+                                        class="group relative flex items-center justify-between gap-2 pl-3 pr-2.5 py-2.5 rounded-[9px] text-[13.5px] transition-snappy {{ $isActive ? 'bg-[#FFFDF7]/[0.12] text-[#FFFDF7] font-semibold' : 'text-[#F6F3EB]/80 hover:bg-[#FFFDF7]/[0.07] hover:text-[#FFFDF7] font-medium' }}"
                                     >
                                         @if ($isActive)
-                                            <span class="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#AE8546]" aria-hidden="true"></span>
+                                            <span class="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[#AE8546]" aria-hidden="true"></span>
                                         @endif
                                         <span class="flex items-center gap-2.5 min-w-0">
-                                            <i data-lucide="{{ $item['icon'] }}" class="w-[18px] h-[18px] shrink-0 {{ $isActive ? 'text-[#FFFDF7]' : 'text-[#F6F3EB]/75' }}" aria-hidden="true"></i>
-                                            <span class="truncate">{{ $item['label'] }}</span>
+                                            <i data-lucide="{{ $item['icon'] }}" class="w-[17px] h-[17px] shrink-0 transition-snappy {{ $isActive ? 'text-[#E5C98F]' : 'text-[#F6F3EB]/65 group-hover:text-[#FFFDF7]' }}" aria-hidden="true"></i>
+                                            <span class="whitespace-nowrap truncate">{{ $item['label'] }}</span>
                                         </span>
                                         @if (! is_null($item['badge']) && $item['badge'] > 0)
-                                            <span class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-[6px] bg-[#83A65D] text-[#222A23] text-[11px] font-bold tabular-nums-strict shrink-0">
+                                            <span class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-[6px] bg-[#83A65D] text-[#222A23] text-[11px] font-semibold tabular-nums-strict shrink-0">
                                                 {{ $item['badge'] }}
                                             </span>
                                         @endif
@@ -216,17 +235,20 @@
         </nav>
 
         {{-- Sidebar Footer --}}
-        <div class="px-4 py-3 border-t border-[#FFFDF7]/10 text-[11px] text-[#F6F3EB]/60 space-y-2">
+        <div class="px-4 py-3.5 border-t border-[#FFFDF7]/10 text-[11px] text-[#F6F3EB]/60 space-y-2.5">
             <a
                 href="{{ route('verifikasi.public') }}"
                 target="_blank"
                 rel="noopener"
-                class="flex items-center gap-2 text-[12px] font-medium text-[#F6F3EB]/85 hover:text-[#FFFDF7] transition-snappy"
+                class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-[8px] bg-[#FFFDF7]/[0.05] border border-[#FFFDF7]/10 hover:border-[#AE8546]/45 hover:bg-[#FFFDF7]/[0.09] text-[12px] font-medium text-[#F6F3EB]/90 hover:text-[#FFFDF7] transition-snappy"
             >
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#83A65D]" aria-hidden="true"></i>
-                <span>Verifikasi Dokumen Publik</span>
+                <span class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#83A65D] shrink-0" aria-hidden="true"></i>
+                    <span class="truncate">Verifikasi Publik</span>
+                </span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#F6F3EB]/55 group-hover:text-[#FFFDF7] shrink-0" aria-hidden="true"></i>
             </a>
-            <div>
+            <div class="px-0.5">
                 <p class="font-medium text-[#F6F3EB]/80">Portal Administrasi Desa</p>
                 <p>Kab. Muaro Jambi · Provinsi Jambi</p>
             </div>
@@ -235,8 +257,8 @@
 
     {{-- Main Area --}}
     <div class="flex-1 flex flex-col min-w-0">
-        {{-- Topbar (60px) --}}
-        <header class="sticky top-0 z-20 h-[60px] bg-[#FFFDF7] border-b border-[#DED9CB] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+        {{-- Topbar (64px) --}}
+        <header class="sticky top-0 z-20 h-[64px] bg-[#FFFDF7] border-b border-[#DED9CB] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <button
                     id="admin-sidebar-open"
@@ -248,10 +270,15 @@
                 </button>
 
                 <div class="min-w-0">
-                    <p class="text-[11px] font-medium text-[#6D7065] leading-tight truncate">
-                        @yield('breadcrumb', 'Portal Admin / Dashboard')
-                    </p>
-                    <h1 class="text-[20px] sm:text-[22px] font-bold text-[#222A23] leading-tight truncate">
+                    <div class="flex items-center gap-2 text-[11px] font-medium text-[#6D7065] leading-tight">
+                        <span class="truncate">@yield('breadcrumb', 'Portal Admin / Dashboard')</span>
+                        <span class="hidden md:inline-block text-[#DED9CB]" aria-hidden="true">|</span>
+                        <span class="hidden md:inline-flex items-center gap-1 text-[#6D7065] shrink-0 tabular-nums-strict">
+                            <i data-lucide="calendar" class="w-3 h-3 text-[#938572]" aria-hidden="true"></i>
+                            <span>{{ $tanggalHariIni }}</span>
+                        </span>
+                    </div>
+                    <h1 class="mt-0.5 text-[19px] sm:text-[22px] font-bold text-[#222A23] leading-tight tracking-[-0.01em] truncate">
                         @yield('page_title', 'Dashboard')
                     </h1>
                 </div>
@@ -261,39 +288,38 @@
                 @if ($isStaf)
                     <a
                         href="{{ route('admin.cetak-cepat') }}"
-                        class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-[8px] bg-[#FFFDF7] border border-[#DED9CB] text-[13px] font-semibold text-[#222A23] hover:bg-[#EFECE3] transition-snappy"
+                        class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-[9px] bg-[#FFFDF7] border border-[#DED9CB] text-[13px] font-semibold text-[#222A23] hover:bg-[#EFECE3] hover:border-[#C9C0AD] transition-snappy"
                     >
                         <i data-lucide="qr-code" class="w-4 h-4 text-[#263D2D]" aria-hidden="true"></i>
                         <span>Cetak Cepat QR</span>
                     </a>
                 @endif
 
-                {{-- User Dropdown --}}
+                {{-- User Dropdown (Monogram Avatar + Name + Single Role Pill) --}}
                 <div class="relative" data-dropdown-container>
                     <button
                         type="button"
                         data-dropdown-toggle="user-menu-dropdown"
                         aria-expanded="false"
                         aria-haspopup="true"
-                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] border border-[#DED9CB] bg-[#FFFDF7] hover:bg-[#EFECE3] transition-snappy cursor-pointer"
+                        title="{{ $currentUser?->nama }}"
+                        class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-[10px] border border-[#DED9CB] bg-[#FFFDF7] hover:bg-[#EFECE3]/75 hover:border-[#C9C0AD] transition-snappy cursor-pointer"
                     >
-                        <div class="hidden md:flex flex-col items-end leading-tight max-w-[180px]">
-                            <span class="text-[13px] font-semibold text-[#222A23] truncate w-full text-right">
-                                {{ $currentUser?->nama }}
-                            </span>
-                            <span class="text-[11px] font-medium text-[#6D7065]">
-                                {{ $roleLabel }}
-                            </span>
-                        </div>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-[6px] text-[11px] font-semibold {{ $isKades ? 'bg-[#EAF3EC] text-[#235334]' : 'bg-[#EBF3FA] text-[#234B6E]' }}">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-[#263D2D] text-[#FFFDF7] text-[11px] font-bold tracking-wider shrink-0">
+                            {{ $userInitials }}
+                        </span>
+                        <span class="hidden md:inline-block max-w-[220px] text-[13px] font-semibold text-[#222A23] truncate">
+                            {{ $currentUser?->nama }}
+                        </span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-[6px] text-[11px] font-semibold shrink-0 {{ $isKades ? 'bg-[#EAF3EC] text-[#235334]' : 'bg-[#EBF3FA] text-[#234B6E]' }}">
                             {{ $roleLabel }}
                         </span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-[#6D7065]" aria-hidden="true"></i>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-[#6D7065] shrink-0" aria-hidden="true"></i>
                     </button>
 
                     <div
                         id="user-menu-dropdown"
-                        class="hidden absolute right-0 mt-2 w-56 rounded-[12px] bg-[#FFFDF7] border border-[#DED9CB] py-1.5 elevation-popover z-30"
+                        class="hidden absolute right-0 mt-2 w-60 rounded-[12px] bg-[#FFFDF7] border border-[#DED9CB] py-1.5 elevation-popover z-30 anim-fade-up"
                         role="menu"
                     >
                         <div class="px-3.5 py-2.5 border-b border-[#EFECE3]">
@@ -304,7 +330,7 @@
                         <a
                             href="{{ route('admin.profil.edit') }}"
                             role="menuitem"
-                            class="flex items-center gap-2.5 px-3.5 py-2.5 text-[14px] font-medium text-[#222A23] hover:bg-[#F6F3EB] transition-snappy"
+                            class="flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px] font-medium text-[#222A23] hover:bg-[#F6F3EB] transition-snappy"
                         >
                             <i data-lucide="user-cog" class="w-4 h-4 text-[#6D7065]" aria-hidden="true"></i>
                             <span>Pengaturan Profil</span>
@@ -314,7 +340,7 @@
                             type="button"
                             role="menuitem"
                             data-modal-open="modal-logout-confirm"
-                            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[14px] font-medium text-[#9A2E2A] hover:bg-[#FCECEB] transition-snappy text-left cursor-pointer"
+                            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px] font-medium text-[#9A2E2A] hover:bg-[#FCECEB] transition-snappy text-left cursor-pointer"
                         >
                             <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
                             <span>Keluar</span>

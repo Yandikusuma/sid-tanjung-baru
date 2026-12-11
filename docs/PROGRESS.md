@@ -122,6 +122,18 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
   - Backend: `php .\vendor\bin\phpunit --testdox` **42/42 tests PASS (891 assertions)** & `npm run build` **sukses** (`827ms`).
   - Audit Git: 0 file `.env`, `.apk`, `.sql`, `dist/`, `backups/`, atau berkas private storage yang terlacak.
 
+### UI Craftsmanship Upgrade — Web Portal Admin (2026-12-10)
+- **Motion & Surface System (`backend/resources/css/app.css`, `backend/resources/js/app.js`)**: menambahkan utilitas animasi GPU-accelerated (`anim-fade-up`, `anim-contour-drift`, `anim-pulse-dot`, `anim-bar-grow`, `btn-luxury-primary` sheen solid tanpa CSS gradient, `card-elevated-luxury`, `card-interactive-luxury`, serta `initCountUps()` KPI berbasis `tabular-nums` dan dukungan `prefers-reduced-motion`).
+- **Halaman Login Institusi (`backend/resources/views/auth/login.blade.php`, `backend/resources/views/components/ui/input.blade.php`)**: kontur topografi SVG offline, monogram `SID` berbingkai aksen emas `#AE8546`, pill status aktif, 3 kartu fitur emerald inset, kartu login beraksen garis atas `3px`, input berikon Lucide, dan CTA primer bersheen.
+- **App Shell & Dashboard Eksekutif (`backend/resources/views/layouts/admin.blade.php`, `backend/app/Services/DashboardService.php`, `backend/resources/views/admin/dashboard.blade.php`)**: perbaikan pemotongan label `Pengaduan Warga`, hapus duplikasi teks peran di topbar + avatar inisial & tanggal lokal `Asia/Jakarta`, strip fokus operasional ringkas, 4 kartu KPI interaktif dengan `data-countup`, ringkasan status surat & breakdown realisasi APBDes per bidang dari query MySQL nyata, serta penghapusan sisa teks placeholder Wave 3 pada kartu Cetak Cepat QR.
+- **Verifikasi**: `npm run build` sukses (`1.22s`, Vite `v8.4.2`), audit anti-slop/CDN/ikon Lucide **CLEAN (26/26 ikon valid)**, dan PHPUnit penuh **42/42 tests PASS (891 assertions)**.
+
+### Sinkronisasi RBAC Web & Penomoran Use Case (`UC-01` s.d. `UC-21`) (2026-12-11)
+- **Penyelarasan RBAC `UC-18` (Mengelola & Disposisi Pengaduan)**: `routes/web.php`, `PengaduanService`, `PengaduanController`, dan `admin/pengaduan/show.blade.php` kini mengizinkan **baik `staf_desa` maupun `kepala_desa`** untuk melakukan disposisi ke `rt_kadus` maupun menanggapi langsung pengaduan.
+- **Penyelarasan RBAC `UC-19` (Kelola Pengguna & Cetak Laporan)**: `routes/web.php`, sidebar `layouts/admin.blade.php`, `PenggunaController`, `ManageUserRequest`, `UserManagementService`, dan `admin/pengguna/index.blade.php` kini mengizinkan **baik `staf_desa` maupun `kepala_desa`** mengelola akun `staf_desa` & `rt_kadus`, dengan proteksi `403` ketat sehingga akun `kepala_desa` tidak dapat dibuat, diubah, atau dinonaktifkan (serta proteksi *self-deactivation*). `/admin/persetujuan` (`UC-20`) dan `/admin/log-aktivitas` (`UC-17`) tetap khusus `kepala_desa`.
+- **Sinkronisasi Dokumentasi 21 Use Cases**: `docs/REQUIREMENTS.md` dan `docs/TESTING.md` telah disinkronkan penuh ke penomoran final `UC-01`–`UC-21` beserta pemetaan ke `BB-01`–`BB-10`.
+- **Verifikasi**: `npm run build` sukses (`1.01s`, Vite `v8.4.2`) dan PHPUnit penuh **42/42 tests PASS (911 assertions)**.
+
 ---
 
 ## Status Akhir Proyek

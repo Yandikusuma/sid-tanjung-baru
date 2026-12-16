@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
-use App\Models\Penduduk;
+use App\Models\Masyarakat;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,14 +18,14 @@ class PendudukRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var Penduduk|null $penduduk */
+        /** @var Masyarakat|null $penduduk */
         $penduduk = $this->route('penduduk');
 
         return [
             'nik' => [
                 'required',
                 'digits:16',
-                Rule::unique('penduduk', 'nik')->ignore($penduduk?->id),
+                Rule::unique('masyarakat', 'nik')->ignore($penduduk?->id),
             ],
             'no_kk' => ['required', 'digits:16'],
             'nama_lengkap' => ['required', 'string', 'min:3', 'max:150'],

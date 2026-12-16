@@ -191,7 +191,10 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 68,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.12),
+        indicatorColor: AppColors.mutedSurface,
+        indicatorShape: const RoundedRectangleBorder(
+          borderRadius: AppRadii.mdRadius,
+        ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return AppTypography.caption.copyWith(
@@ -228,27 +231,27 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w500,
         ),
         border: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.border, width: 1),
         ),
         enabledBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.border, width: 1),
         ),
         focusedBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.dangerText, width: 1.2),
         ),
         focusedErrorBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.dangerText, width: 1.5),
         ),
         disabledBorder: const OutlineInputBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: AppRadii.mdRadius,
           borderSide: BorderSide(color: AppColors.border, width: 1),
         ),
       ),

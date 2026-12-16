@@ -104,10 +104,14 @@ class _RtPengaduanDetailScreenState extends State<RtPengaduanDetailScreen> {
           icon: const Icon(LucideIcons.arrowLeft, size: 20),
         ),
       ),
-      body: RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: _load,
-        child: _buildBody(),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _load,
+          child: _buildBody(),
+        ),
       ),
       bottomNavigationBar: canAct
           ? SafeArea(
@@ -171,7 +175,12 @@ class _RtPengaduanDetailScreenState extends State<RtPengaduanDetailScreen> {
     final PengaduanModel p = _pengaduan!;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: <Widget>[
         // Metadata Tiket & Pelapor
         AppCard(

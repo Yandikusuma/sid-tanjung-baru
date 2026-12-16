@@ -55,7 +55,7 @@ class LaporanPdfService
 
         if ($kategori === 'surat') {
             $rows = $this->buildSuratQuery($filters)
-                ->with(['jenisSurat', 'penduduk', 'user', 'penyetuju'])
+                ->with(['jenisSurat', 'masyarakat', 'user', 'penyetuju'])
                 ->orderBy('created_at')
                 ->get();
 

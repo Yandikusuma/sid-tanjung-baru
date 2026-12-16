@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle outer gold geometric arch/rounded emblem strictly inside 66dp safe zone (21..87) -->
+    <path
+        android:pathData="M35,25 H73 C78.52,25 83,29.48 83,35 V73 C83,78.52 78.52,83 73,83 H35 C29.48,83 25,78.52 25,73 V35 C25,29.48 29.48,25 35,25 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#CCAE8546"
+        android:fillColor="#00000000" />
+
+    <!-- Subtle inner hairline frame -->
+    <path
+        android:pathData="M37.5,29 H70.5 C75.19,29 79,32.81 79,37.5 V70.5 C79,75.19 75.19,79 70.5,79 H37.5 C32.81,79 29,75.19 29,70.5 V37.5 C29,32.81 32.81,29 37.5,29 Z"
+        android:strokeWidth="0.9"
+        android:strokeColor="#29FFFDF7"
+        android:fillColor="#10FFFDF7" />
+
+    <!-- Top gold micro-crest bar -->
+    <path
+        android:pathData="M49,34.5 H59 V36.5 H49 Z"
+        android:fillColor="#AE8546" />
+
+    <!-- Bold geometric "T" monogram -->
+    <path
+        android:pathData="M33.5,41.5 H52.5 V46.7 H45.8 V66 H40.2 V46.7 H33.5 Z"
+        android:fillColor="#FFFDF7" />
+
+    <!-- Bold geometric "B" monogram with clean inner counters -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M55.5,41.5 H66.8 C71.2,41.5 74,43.9 74,47.7 C74,50.5 72.4,52.4 70,53.2 C73,53.9 75,56.2 75,59.4 C75,63.5 71.9,66 67.2,66 H55.5 Z M61,46.1 V51.1 H66.1 C67.9,51.1 68.9,50.2 68.9,48.6 C68.9,47 67.9,46.1 66.1,46.1 Z M61,55.6 V61.4 H66.7 C68.6,61.4 69.8,60.3 69.8,58.5 C69.8,56.7 68.6,55.6 66.7,55.6 Z"
+        android:fillColor="#FFFDF7" />
+
+    <!-- Bottom gold underline accent bar -->
+    <path
+        android:pathData="M42,71.2 H66 V73.8 H42 Z"
+        android:fillColor="#AE8546" />
+</vector>

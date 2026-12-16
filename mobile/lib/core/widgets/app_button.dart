@@ -21,6 +21,8 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.fullWidth = true,
+    this.height = 48,
+    this.borderRadius = AppRadii.mdRadius,
   });
 
   final String label;
@@ -29,6 +31,8 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final bool isLoading;
   final bool fullWidth;
+  final double height;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +68,7 @@ class AppButton extends StatelessWidget {
 
     final ButtonStyle style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll<Size>(
-        Size(fullWidth ? double.infinity : 0, 48),
+        Size(fullWidth ? double.infinity : 0, height),
       ),
       padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
         EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -89,7 +93,7 @@ class AppButton extends StatelessWidget {
       }),
       shape: WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(
-          borderRadius: AppRadii.smRadius,
+          borderRadius: borderRadius,
           side: border ?? BorderSide.none,
         ),
       ),

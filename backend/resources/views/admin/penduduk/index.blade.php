@@ -226,7 +226,7 @@
                 <x-ui.table :headers="$isStaf ? ['Akun Warga', 'NIK & Kecocokan Master', 'Status Akun', 'Tindakan'] : ['Akun Warga', 'NIK & Kecocokan Master', 'Status Akun']">
                     @foreach ($akunWarga as $akun)
                         @php
-                            $matched = $akun->penduduk ?? ($akun->nik ? ($matchedPendudukByNik[$akun->nik] ?? null) : null);
+                            $matched = $akun->masyarakat ?? ($akun->nik ? ($matchedPendudukByNik[$akun->nik] ?? null) : null);
                         @endphp
                         <tr>
                             <td>

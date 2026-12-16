@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Penduduk;
+use App\Models\Masyarakat;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -19,121 +19,121 @@ class PendudukService
      *
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data, User $actor, ?string $ip = null): Penduduk
+    public function create(array $data, User $actor, ?string $ip = null): Masyarakat
     {
-        return DB::transaction(function () use ($data, $actor, $ip): Penduduk {
-            $penduduk = Penduduk::create($data);
+        return DB::transaction(function () use ($data, $actor, $ip): Masyarakat {
+            $masyarakat = Masyarakat::create($data);
 
             $this->auditLogService->record(
                 userId: $actor->id,
                 aktivitas: 'penduduk.ditambahkan',
-                modul: 'penduduk',
-                referensiId: $penduduk->id,
+                modul: 'masyarakat',
+                referensiId: $masyarakat->id,
                 ipAddress: $ip,
-                deskripsi: sprintf('%s menambahkan data penduduk %s (NIK %s).', $actor->nama, $penduduk->nama_lengkap, $penduduk->nik),
+                deskripsi: sprintf('%s menambahkan data masyarakat %s (NIK %s).', $actor->nama, $masyarakat->nama_lengkap, $masyarakat->nik),
             );
 
-            return $penduduk;
+            return $masyarakat;
         });
     }
 
     /**
-     * Perbarui data master penduduk.
+     * Perbarui data master masyarakat.
      *
      * @param  array<string, mixed>  $data
      */
-    public function update(Penduduk $penduduk, array $data, User $actor, ?string $ip = null): Penduduk
+    public function update(Masyarakat $masyarakat, array $data, User $actor, ?string $ip = null): Masyarakat
     {
-        return DB::transaction(function () use ($penduduk, $data, $actor, $ip): Penduduk {
-            $penduduk->update($data);
+        return DB::transaction(function () use ($masyarakat, $data, $actor, $ip): Masyarakat {
+            $masyarakat->update($data);
 
             $this->auditLogService->record(
                 userId: $actor->id,
                 aktivitas: 'penduduk.diperbarui',
-                modul: 'penduduk',
-                referensiId: $penduduk->id,
+                modul: 'masyarakat',
+                referensiId: $masyarakat->id,
                 ipAddress: $ip,
-                deskripsi: sprintf('%s memperbarui data penduduk %s (NIK %s).', $actor->nama, $penduduk->nama_lengkap, $penduduk->nik),
+                deskripsi: sprintf('%s memperbarui data masyarakat %s (NIK %s).', $actor->nama, $masyarakat->nama_lengkap, $masyarakat->nik),
             );
 
-            return $penduduk->fresh();
+            return $masyarakat->fresh();
         });
     }
 
     /**
-     * Hapus data penduduk (ditolak bila masih dirujuk oleh pengajuan_surat).
+     * Hapus data masyarakat (ditolak bila masih dirujuk oleh pengajuan_surat).
      */
-    public function delete(Penduduk $penduduk, User $actor, ?string $ip = null): void
+    public function delete(Masyarakat $masyarakat, User $actor, ?string $ip = null): void
     {
-        if ($penduduk->pengajuanSurat()->exists()) {
+        if ($masyarakat->pengajuanSurat()->exists()) {
             throw new DomainException(
                 'Data penduduk tidak dapat dihapus karena masih memiliki riwayat pengajuan surat di sistem.'
             );
         }
 
-        DB::transaction(function () use ($penduduk, $actor, $ip): void {
-            $id = $penduduk->id;
-            $nama = $penduduk->nama_lengkap;
-            $nik = $penduduk->nik;
+        DB::transaction(function () use ($masyarakat, $actor, $ip): void {
+            $id = $masyarakat->id;
+            $nama = $masyarakat->nama_lengkap;
+            $nik = $masyarakat->nik;
 
-            $penduduk->delete();
+            $masyarakat->delete();
 
             $this->auditLogService->record(
                 userId: $actor->id,
                 aktivitas: 'penduduk.dihapus',
-                modul: 'penduduk',
+                modul: 'masyarakat',
                 referensiId: $id,
                 ipAddress: $ip,
-                deskripsi: sprintf('%s menghapus data penduduk %s (NIK %s).', $actor->nama, $nama, $nik),
+                deskripsi: sprintf('%s menghapus data masyarakat %s (NIK %s).', $actor->nama, $nama, $nik),
             );
         });
     }
 
     /**
-     * Aktivasi akun warga dan hubungkan dengan data master penduduk.
+     * Aktivasi akun warga dan hubungkan dengan data master masyarakat.
      */
     public function activateCitizenAccount(
         User $citizen,
         User $actor,
         ?string $ip = null,
-        ?int $pendudukId = null,
+        ?int $masyarakatId = null,
     ): User {
         if ($citizen->role !== User::ROLE_MASYARAKAT) {
             throw new DomainException('Tindakan verifikasi ini hanya berlaku untuk akun warga (masyarakat).');
         }
 
-        $penduduk = null;
+        $masyarakat = null;
 
-        if ($pendudukId !== null) {
-            $penduduk = Penduduk::find($pendudukId);
-        } elseif ($citizen->penduduk_id !== null) {
-            $penduduk = Penduduk::find($citizen->penduduk_id);
+        if ($masyarakatId !== null) {
+            $masyarakat = Masyarakat::find($masyarakatId);
+        } elseif ($citizen->masyarakat_id !== null) {
+            $masyarakat = Masyarakat::find($citizen->masyarakat_id);
         } elseif (! empty($citizen->nik)) {
-            $penduduk = Penduduk::where('nik', $citizen->nik)->first();
+            $masyarakat = Masyarakat::where('nik', $citizen->nik)->first();
         }
 
-        if (! $penduduk) {
+        if (! $masyarakat) {
             throw new DomainException(
-                'NIK akun warga belum cocok dengan data master penduduk Desa Tanjung Baru. Tambahkan atau pilih data penduduk terlebih dahulu.'
+                'NIK akun warga belum cocok dengan data master masyarakat Desa Tanjung Baru. Tambahkan atau pilih data masyarakat terlebih dahulu.'
             );
         }
 
-        $claimedByOther = User::where('penduduk_id', $penduduk->id)
+        $claimedByOther = User::where('masyarakat_id', $masyarakat->id)
             ->where('id', '!=', $citizen->id)
             ->exists();
 
         if ($claimedByOther) {
             throw new DomainException(
-                'Data penduduk tersebut sudah terhubung dengan akun warga lain.'
+                'Data masyarakat tersebut sudah terhubung dengan akun warga lain.'
             );
         }
 
-        return DB::transaction(function () use ($citizen, $penduduk, $actor, $ip): User {
+        return DB::transaction(function () use ($citizen, $masyarakat, $actor, $ip): User {
             $citizen->update([
-                'penduduk_id' => $penduduk->id,
-                'nik' => $penduduk->nik,
-                'wilayah_rt' => $penduduk->rt,
-                'wilayah_dusun' => $penduduk->dusun,
+                'masyarakat_id' => $masyarakat->id,
+                'nik' => $masyarakat->nik,
+                'wilayah_rt' => $masyarakat->rt,
+                'wilayah_dusun' => $masyarakat->dusun,
                 'status_akun' => User::STATUS_AKTIF,
                 'catatan_verifikasi' => 'Akun diverifikasi dan diaktifkan oleh Staf Desa.',
                 'verified_by' => $actor->id,
@@ -155,10 +155,10 @@ class PendudukService
                 modul: 'verifikasi_akun',
                 referensiId: $citizen->id,
                 ipAddress: $ip,
-                deskripsi: sprintf('%s mengaktifkan akun warga %s (NIK %s).', $actor->nama, $citizen->nama, $penduduk->nik),
+                deskripsi: sprintf('%s mengaktifkan akun warga %s (NIK %s).', $actor->nama, $citizen->nama, $masyarakat->nik),
             );
 
-            return $citizen->fresh(['penduduk']);
+            return $citizen->fresh(['masyarakat']);
         });
     }
 

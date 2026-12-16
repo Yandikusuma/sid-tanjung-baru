@@ -6,6 +6,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/server_config_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
@@ -188,7 +189,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      _initials(user.nama),
+                      AppFormatters.initials(user.nama),
                       style: AppTypography.sectionTitle.copyWith(
                         color: AppColors.textOnPrimary,
                       ),
@@ -199,7 +200,10 @@ class _AccountScreenState extends State<AccountScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(user.nama, style: AppTypography.sectionTitle),
+                        Text(
+                          cleanDisplayText(user.nama),
+                          style: AppTypography.sectionTitle,
+                        ),
                         const SizedBox(height: 2),
                         Text(user.email, style: AppTypography.caption),
                         const SizedBox(height: AppSpacing.sm),
@@ -446,18 +450,6 @@ class _AccountScreenState extends State<AccountScreen> {
         const SizedBox(height: AppSpacing.xl),
       ],
     );
-  }
-
-  String _initials(String name) {
-    final List<String> parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((e) => e.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return 'U';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts[1].substring(0, 1))
-        .toUpperCase();
   }
 }
 

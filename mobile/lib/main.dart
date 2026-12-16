@@ -160,7 +160,7 @@ class _SidTanjungBaruAppState extends State<SidTanjungBaruApp>
         ),
       ],
       child: MaterialApp(
-        title: 'SID Tanjung Baru',
+        title: 'Desa Tanjung Baru',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         home: const SidRootRouter(),

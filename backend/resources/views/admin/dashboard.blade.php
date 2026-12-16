@@ -258,7 +258,7 @@
                                     $detailRoute = $dashboard['is_kades'] && $surat->status === \App\Models\PengajuanSurat::STATUS_MENUNGGU_PERSETUJUAN
                                         ? route('admin.persetujuan.show', $surat)
                                         : route('admin.surat.show', $surat);
-                                    $pemohonNama = $surat->penduduk?->nama_lengkap ?? $surat->user?->nama ?? '-';
+                                    $pemohonNama = $surat->masyarakat?->nama_lengkap ?? $surat->user?->nama ?? '-';
                                     $pemohonInisial = collect(preg_split('/\s+/', trim($pemohonNama)) ?: [])
                                         ->filter(fn ($part) => $part !== '' && ! str_starts_with($part, '['))
                                         ->take(2)
@@ -284,7 +284,7 @@
                                                     {{ $pemohonNama }}
                                                 </p>
                                                 <p class="text-[12px] text-[#6D7065]">
-                                                    {{ $surat->penduduk ? 'RT ' . $surat->penduduk->rt . ' · ' . $surat->penduduk->dusun : 'Warga Desa' }}
+                                                    {{ $surat->masyarakat ? 'RT ' . $surat->masyarakat->rt . ' · ' . $surat->masyarakat->dusun : 'Warga Desa' }}
                                                 </p>
                                             </div>
                                         </div>

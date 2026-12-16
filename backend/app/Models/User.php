@@ -40,7 +40,7 @@ class User extends Authenticatable
     protected $table = 'users';
 
     protected $fillable = [
-        'penduduk_id',
+        'masyarakat_id',
         'nama',
         'nik',
         'email',
@@ -67,9 +67,14 @@ class User extends Authenticatable
         'last_login_at' => 'datetime',
     ];
 
+    public function masyarakat(): BelongsTo
+    {
+        return $this->belongsTo(Masyarakat::class, 'masyarakat_id');
+    }
+
     public function penduduk(): BelongsTo
     {
-        return $this->belongsTo(Penduduk::class, 'penduduk_id');
+        return $this->masyarakat();
     }
 
     public function verifikator(): BelongsTo

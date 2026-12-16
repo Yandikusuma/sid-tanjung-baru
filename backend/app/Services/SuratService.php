@@ -188,8 +188,8 @@ class SuratService
             throw new AuthorizationException('Hanya akun masyarakat yang dapat mengajukan surat warga.');
         }
 
-        if ($citizen->penduduk_id === null) {
-            throw new DomainException('Akun Anda belum terhubung dengan data master penduduk. Hubungi Staf Desa Tanjung Baru.');
+        if ($citizen->masyarakat_id === null) {
+            throw new DomainException('Akun Anda belum terhubung dengan data master masyarakat. Hubungi Staf Desa Tanjung Baru.');
         }
 
         $jenisSurat = JenisSurat::find((int) $data['jenis_surat_id']);
@@ -204,7 +204,7 @@ class SuratService
             $surat = PengajuanSurat::create([
                 'kode_pengajuan' => $kodePengajuan,
                 'user_id' => $citizen->id,
-                'penduduk_id' => $citizen->penduduk_id,
+                'masyarakat_id' => $citizen->masyarakat_id,
                 'jenis_surat_id' => $jenisSurat->id,
                 'keperluan' => trim((string) $data['keperluan']),
                 'data_isian' => $dataIsian,
@@ -245,7 +245,7 @@ class SuratService
                 deskripsi: sprintf('%s mengajukan %s (%s).', $citizen->nama, $jenisSurat->nama, $surat->kode_pengajuan),
             );
 
-            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'lampiran', 'riwayatStatus.aktor']);
+            return $surat->fresh(['jenisSurat', 'masyarakat', 'user', 'lampiran', 'riwayatStatus.aktor']);
         });
     }
 
@@ -327,7 +327,7 @@ class SuratService
                 deskripsi: sprintf('%s mengirim ulang perbaikan untuk surat %s.', $citizen->nama, $surat->kode_pengajuan),
             );
 
-            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
+            return $surat->fresh(['jenisSurat', 'masyarakat', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
         });
     }
 
@@ -431,7 +431,7 @@ class SuratService
                 'created_at' => now(),
             ]);
 
-            $surat->loadMissing(['jenisSurat', 'penduduk']);
+            $surat->loadMissing(['jenisSurat', 'masyarakat']);
             $namaSurat = $surat->jenisSurat?->nama ?? 'Surat Desa';
 
             if ($decision === 'teruskan') {
@@ -442,7 +442,7 @@ class SuratService
                         'Pengajuan %s (%s) atas nama %s telah diverifikasi staf dan menunggu persetujuan Anda.',
                         $surat->kode_pengajuan,
                         $namaSurat,
-                        $surat->penduduk?->nama_lengkap ?? 'Warga'
+                        $surat->masyarakat?->nama_lengkap ?? 'Warga'
                     ),
                     tipe: 'surat_menunggu_persetujuan',
                     referensiId: $surat->id,
@@ -491,7 +491,7 @@ class SuratService
                 ),
             );
 
-            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
+            return $surat->fresh(['jenisSurat', 'masyarakat', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
         });
     }
 
@@ -525,7 +525,7 @@ class SuratService
 
         return DB::transaction(function () use ($surat, $kades, $decision, $cleanNote, $ip): PengajuanSurat {
             $statusLama = $surat->status;
-            $surat->loadMissing(['jenisSurat', 'penduduk', 'user']);
+            $surat->loadMissing(['jenisSurat', 'masyarakat', 'user']);
             $namaSurat = $surat->jenisSurat?->nama ?? 'Surat Desa';
 
             if ($decision === 'setujui') {
@@ -547,7 +547,7 @@ class SuratService
                 ]);
 
                 $surat->refresh();
-                $surat->load(['jenisSurat', 'penduduk', 'user', 'penyetuju']);
+                $surat->load(['jenisSurat', 'masyarakat', 'user', 'penyetuju']);
 
                 $pdfBinary = $this->generateOfficialPdfBinary($surat, false);
                 Storage::disk('local')->put($relativePdfPath, $pdfBinary);
@@ -625,7 +625,7 @@ class SuratService
                 );
             }
 
-            return $surat->fresh(['jenisSurat', 'penduduk', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
+            return $surat->fresh(['jenisSurat', 'masyarakat', 'user', 'verifikator', 'penyetuju', 'lampiran', 'riwayatStatus.aktor']);
         });
     }
 
@@ -664,7 +664,7 @@ class SuratService
      */
     public function generateOfficialPdfBinary(PengajuanSurat $surat, bool $isDraft = false): string
     {
-        $surat->loadMissing(['jenisSurat', 'penduduk', 'user', 'penyetuju']);
+        $surat->loadMissing(['jenisSurat', 'masyarakat', 'user', 'penyetuju']);
         $profil = ProfilDesa::first();
 
         $qrDataUri = null;

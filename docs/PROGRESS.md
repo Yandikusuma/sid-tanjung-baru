@@ -134,6 +134,21 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 - **Sinkronisasi Dokumentasi 21 Use Cases**: `docs/REQUIREMENTS.md` dan `docs/TESTING.md` telah disinkronkan penuh ke penomoran final `UC-01`–`UC-21` beserta pemetaan ke `BB-01`–`BB-10`.
 - **Verifikasi**: `npm run build` sukses (`1.01s`, Vite `v8.4.2`) dan PHPUnit penuh **42/42 tests PASS (911 assertions)**.
 
+### Mobile App Visual Overhaul & Rebranding ("Desa Tanjung Baru") (2026-12-16)
+- **Rebranding & Ikon Launcher Kustom (`mobile/android/app/src/main/`)**: `android:label` diperbarui menjadi `"Desa Tanjung Baru"`, mengganti ikon bawaan Flutter dengan Android Adaptive Icon (`#263D2D` + vektor monogram `"TB"` berbingkai emas `#AE8546` aman di dalam zona 66dp) serta 5 PNG *fallback* anti-aliased (`mdpi`–`xxxhdpi`), disertai monogram `"TB"` di `SidMonogram` (`app_card.dart`).
+- **Utility & Motion (`mobile/lib/core/`)**: menambahkan `cleanDisplayText()` & `initials()` (`formatters.dart`), animasi mikro bebas bocor timer (`FadeSlideIn`, `AnimatedProgressBar`, `ContourPatternPainter` di `app_motion.dart`), serta elevasi kertas hangat `AppCard` + dukungan bilah aksen sisi kiri `4px`.
+- **Redesign Layar Utama & Audit `SafeArea` (`mobile/lib/features/`)**:
+  - `SplashScreen` & `LoginScreen`: header gelap `#263D2D` bertekstur kontur vektor dengan tombol pengaturan server tunggal, kartu login elevated beraksen `3px`, dan pill ringkas `Verifikasi Keaslian Surat (Tanpa Login)`.
+  - `CitizenShell`, `CitizenHomeTab`, `ProfilDesaScreen`, `CitizenServicesTab`, `RtKadusShell`, & `RtDisposisiTab`: hero terpadu `#263D2D` tanpa AppBar redundan di tab utama, 4-kolom *Quick Action Dock* melayang, kartu APBDes 2-kolom anti-potong, Misi bernomor (`01`–`03`) + grid kompas 2×2 Batas Wilayah, banner fitur Pengaduan dark-emerald, serta `SafeArea(top: false, bottom: true)` + padding bawah aman di seluruh layar gulir.
+- **Verifikasi**: `flutter analyze` **0 issues**, `flutter test` **20/20 PASS** (termasuk stress-test `360×640 @ 1.2x`), dan `scripts\build-apk.bat --no-pause` menghasilkan `dist\SID-Tanjung-Baru-demo.apk` (`73.118.364 byte` / `69,7 MB`). `backend/` tidak diubah.
+
+### Penyelarasan Skema Tabel `penduduk` -> `masyarakat` & FK `penduduk_id` -> `masyarakat_id` (2026-12-16)
+- **Migrasi Non-Destruktif (`backend/database/migrations/2026_01_01_000018_rename_penduduk_table_to_masyarakat.php`)**: mengganti nama tabel `penduduk` menjadi `masyarakat` serta kolom foreign key `penduduk_id` menjadi `masyarakat_id` pada tabel `users` (`ON DELETE SET NULL`, `UNIQUE`) dan `pengajuan_surat` (`ON DELETE RESTRICT`), kompatibel pada MySQL 8.4 maupun SQLite `:memory:`. Jumlah tabel aplikasi tetap terkunci tepat **14 tabel** dengan seluruh data awal utuh (`masyarakat`: 6, `users`: 7, `pengajuan_surat`: 3).
+- **Refactor Backend (`backend/`)**: menambahkan model `App\Models\Masyarakat` (dengan alias kompatibilitas `Penduduk extends Masyarakat`), memperbarui `User`, `PengajuanSurat`, `PendudukRequest`, `UserResource`, `PengajuanSuratResource`, 6 Services, 5 Controllers (Web & API), `DemoDataSeeder`, 9 Blade/PDF views, dan 4 berkas pengujian PHPUnit.
+- **Penyelarasan Mobile (`mobile/`)**: memperbarui `UserModel` (`MasyarakatSummaryModel`, `masyarakat_id`, `masyarakat`), `PengajuanSuratModel` (`masyarakat_id`, `masyarakatNama`, `masyarakatNik`), `CitizenHomeTab`, dan `PengaduanFormScreen`.
+- **Sinkronisasi Dokumentasi (`docs/`)**: menyelaraskan `DATABASE.md`, `API_CONTRACT.md`, `TESTING.md`, `PANDUAN_SIDANG.md`, `REQUIREMENTS.md`, `USER_FLOW.md`, dan `PROGRESS.md`.
+- **Verifikasi**: `php artisan migrate` (MySQL `sid_tanjung_baru`, Batch 5 Ran), `php .\vendor\bin\phpunit --testdox` **42/42 tests PASS (911 assertions)**, `npm run build` **0 error (`1.05s`)**, `flutter analyze` **0 issues**, dan `flutter test` **20/20 PASS**.
+
 ---
 
 ## Status Akhir Proyek

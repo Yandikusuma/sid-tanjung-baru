@@ -125,7 +125,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
         ],
       ),
-      body: body,
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: body,
+      ),
     );
   }
 
@@ -134,7 +138,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       color: AppColors.primary,
       onRefresh: () => provider.loadInitial(),
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          MediaQuery.paddingOf(context).bottom + 24,
+        ),
         children: <Widget>[
           if (widget.embedded) ...<Widget>[
             Wrap(

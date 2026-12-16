@@ -5,15 +5,12 @@ import 'package:provider/provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/app_card.dart';
-import '../auth/models/user_model.dart';
-import '../auth/providers/auth_provider.dart';
-import '../auth/screens/account_screen.dart';
 import '../citizen/screens/citizen_activity_tab.dart';
 import '../citizen/screens/citizen_home_tab.dart';
 import '../citizen/screens/citizen_services_tab.dart';
 import '../citizen/screens/pengaduan_detail_screen.dart';
 import '../citizen/screens/surat_detail_screen.dart';
+import '../auth/screens/account_screen.dart';
 import '../verification/screens/qr_verify_screen.dart';
 
 /// Adaptive Navigation Shell lengkap untuk pengguna ber-role `masyarakat` (4 Tab).
@@ -32,11 +29,11 @@ class _CitizenShellState extends State<CitizenShell> {
   final GlobalKey<CitizenActivityTabState> _activityTabKey =
       GlobalKey<CitizenActivityTabState>();
 
-  static const List<String> _tabTitles = <String>[
-    'Beranda',
-    'Layanan',
-    'Aktivitas',
-    'Akun',
+  static const List<(String, String)> _tabHeaders = <(String, String)>[
+    ('Beranda', 'Desa Tanjung Baru'),
+    ('Layanan Desa', 'Pengajuan surat & pengaduan warga'),
+    ('Aktivitas Layanan', 'Pantau progres surat & pengaduan Anda'),
+    ('Akun Saya', 'Desa Tanjung Baru • Profil & keamanan'),
   ];
 
   void _openQrVerify() {
@@ -78,9 +75,50 @@ class _CitizenShellState extends State<CitizenShell> {
     });
   }
 
+  PreferredSizeWidget? _buildAppBar() {
+    // Tab Beranda menggunakan hero gelap terintegrasi penuh tanpa AppBar redundan.
+    if (_currentIndex == 0) return null;
+
+    final (String title, String subtitle) = _tabHeaders[_currentIndex];
+    return AppBar(
+      toolbarHeight: 64,
+      titleSpacing: AppSpacing.lg,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            title,
+            style: AppTypography.sectionTitle.copyWith(fontSize: 17),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 1),
+          Text(
+            subtitle,
+            style: AppTypography.caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        IconButton(
+          tooltip: 'Verifikasi QR Dokumen',
+          onPressed: _openQrVerify,
+          icon: const Icon(
+            LucideIcons.qrCode,
+            size: 20,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final UserModel? user = context.watch<AuthProvider>().currentUser;
     final NotificationProvider notifProvider =
         context.watch<NotificationProvider>();
 
@@ -90,48 +128,7 @@ class _CitizenShellState extends State<CitizenShell> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        toolbarHeight: 62,
-        titleSpacing: AppSpacing.lg,
-        title: Row(
-          children: <Widget>[
-            const SidMonogram(size: 34),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    _tabTitles[_currentIndex],
-                    style: AppTypography.sectionTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    'Desa Tanjung Baru • ${user?.displayWilayah ?? 'Warga Desa'}',
-                    style: AppTypography.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Verifikasi QR Dokumen',
-            onPressed: _openQrVerify,
-            icon: const Icon(
-              LucideIcons.qrCode,
-              size: 20,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-        ],
-      ),
+      appBar: _buildAppBar(),
       body: IndexedStack(
         index: _currentIndex,
         children: <Widget>[
@@ -155,7 +152,15 @@ class _CitizenShellState extends State<CitizenShell> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
+          color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Color(0x0A222A23),
+              blurRadius: 12,
+              offset: Offset(0, -2),
+            ),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: _currentIndex,

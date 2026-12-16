@@ -65,11 +65,11 @@
             <dl class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
                 <div>
                     <dt class="text-[12px] font-semibold uppercase text-[#6D7065]">Pemohon</dt>
-                    <dd class="mt-0.5 font-semibold text-[#222A23]">{{ $surat->penduduk?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</dd>
+                    <dd class="mt-0.5 font-semibold text-[#222A23]">{{ $surat->masyarakat?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[12px] font-semibold uppercase text-[#6D7065]">NIK</dt>
-                    <dd class="mt-0.5 font-medium text-[#222A23] tabular-nums-strict">{{ $surat->penduduk?->nik ?? '-' }}</dd>
+                    <dd class="mt-0.5 font-medium text-[#222A23] tabular-nums-strict">{{ $surat->masyarakat?->nik ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[12px] font-semibold uppercase text-[#6D7065]">Kode Cetak &amp; Tanggal Terbit</dt>

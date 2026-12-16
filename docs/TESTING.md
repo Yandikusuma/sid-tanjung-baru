@@ -90,4 +90,4 @@ Kata sandi demo lokal untuk seluruh akun simulasi: `Simulasi123!`
 | `masyarakat` | `warga2@tanjungbaru.test` | `1505000000000004` | Dusun II / RT 003 (Mobile Shell Masyarakat) | `aktif` |
 | `masyarakat` | `wargabaru@tanjungbaru.test` | `1505000000000005` | Dusun I / RT 002 (Uji verifikasi akun `menunggu`) | `menunggu` |
 
-*NIK sintetis tambahan pada master `penduduk` yang belum memiliki akun (untuk uji registrasi baru `UC-01` / `BB-01`): `1505000000000006` (`Dewi Lestari [DATA SIMULASI]`, Dusun II / RT 004).*
+*NIK sintetis tambahan pada master `masyarakat` yang belum memiliki akun (untuk uji registrasi baru `UC-01` / `BB-01`): `1505000000000006` (`Dewi Lestari [DATA SIMULASI]`, Dusun II / RT 004).*

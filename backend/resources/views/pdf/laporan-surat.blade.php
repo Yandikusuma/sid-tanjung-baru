@@ -70,8 +70,8 @@
                         {{ $row->created_at?->format('d/m/Y') }}
                     </td>
                     <td>
-                        <strong>{{ $row->penduduk?->nama_lengkap ?? $row->user?->nama ?? '-' }}</strong><br>
-                        NIK: {{ $row->penduduk?->nik ?? '-' }}
+                        <strong>{{ $row->masyarakat?->nama_lengkap ?? $row->user?->nama ?? '-' }}</strong><br>
+                        NIK: {{ $row->masyarakat?->nik ?? '-' }}
                     </td>
                     <td>[{{ $row->jenisSurat?->kode ?? '-' }}] {{ $row->jenisSurat?->nama ?? '-' }}</td>
                     <td>

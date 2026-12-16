@@ -12,7 +12,7 @@ Database **SID Tanjung Baru** menggunakan **MySQL / MariaDB** (dikelola melalui 
 
 ## Ringkasan 14 Tabel
 
-1. `penduduk`
+1. `masyarakat`
 2. `users`
 3. `jenis_surat`
 4. `pengajuan_surat`
@@ -31,12 +31,12 @@ Database **SID Tanjung Baru** menggunakan **MySQL / MariaDB** (dikelola melalui 
 
 ## Spesifikasi Detail Per Tabel
 
-### 1. `penduduk`
-Master data kependudukan Desa Tanjung Baru (menjadi rujukan verifikasi NIK saat registrasi dan pengisian data surat).
+### 1. `masyarakat`
+Master data kependudukan masyarakat Desa Tanjung Baru (menjadi rujukan verifikasi NIK saat registrasi dan pengisian data surat).
 
 | Kolom | Tipe | Constraint / Index | Keterangan |
 |---|---|---|---|
-| `id` | `BIGINT UNSIGNED` | `PK, AUTO_INCREMENT` | ID penduduk |
+| `id` | `BIGINT UNSIGNED` | `PK, AUTO_INCREMENT` | ID masyarakat |
 | `nik` | `CHAR(16)` | `UNIQUE, NOT NULL` | Nomor Induk Kependudukan (16 digit) |
 | `no_kk` | `CHAR(16)` | `INDEX, NOT NULL` | Nomor Kartu Keluarga (16 digit) |
 | `nama_lengkap` | `VARCHAR(150)` | `NOT NULL` | Nama sesuai KTP/KK |
@@ -62,7 +62,7 @@ Akun autentikasi untuk seluruh 4 role (`masyarakat`, `rt_kadus`, `staf_desa`, `k
 | Kolom | Tipe | Constraint / Index | Keterangan |
 |---|---|---|---|
 | `id` | `BIGINT UNSIGNED` | `PK, AUTO_INCREMENT` | ID akun |
-| `penduduk_id` | `BIGINT UNSIGNED` | `FK -> penduduk.id (NULL ON DELETE), UNIQUE, NULL` | Relasi ke master penduduk (wajib bagi `masyarakat`) |
+| `masyarakat_id` | `BIGINT UNSIGNED` | `FK -> masyarakat.id (NULL ON DELETE), UNIQUE, NULL` | Relasi ke master masyarakat (wajib bagi `masyarakat`) |
 | `nama` | `VARCHAR(150)` | `NOT NULL` | Nama tampilan akun |
 | `nik` | `CHAR(16)` | `UNIQUE, NULL` | NIK akun (diisi untuk warga / perangkat jika ada) |
 | `email` | `VARCHAR(150)` | `UNIQUE, NOT NULL` | Email login |
@@ -109,7 +109,7 @@ Transaksi utama permohonan surat warga beserta hasil penerbitan (nomor surat, QR
 | `id` | `BIGINT UNSIGNED` | `PK, AUTO_INCREMENT` | ID pengajuan |
 | `kode_pengajuan` | `VARCHAR(30)` | `UNIQUE, NOT NULL` | Kode registrasi internal (mis. `REQ-2026-0001`) |
 | `user_id` | `BIGINT UNSIGNED` | `FK -> users.id (RESTRICT), NOT NULL` | Akun warga pemohon |
-| `penduduk_id` | `BIGINT UNSIGNED` | `FK -> penduduk.id (RESTRICT), NOT NULL` | Data penduduk terkait |
+| `masyarakat_id` | `BIGINT UNSIGNED` | `FK -> masyarakat.id (RESTRICT), NOT NULL` | Data masyarakat terkait |
 | `jenis_surat_id` | `BIGINT UNSIGNED` | `FK -> jenis_surat.id (RESTRICT), NOT NULL` | Jenis surat diajukan |
 | `keperluan` | `TEXT` | `NOT NULL` | Tujuan/keperluan pengajuan surat |
 | `data_isian` | `JSON` | `NOT NULL` | Nilai isian dinamis sesuai `jenis_surat.skema_form` |

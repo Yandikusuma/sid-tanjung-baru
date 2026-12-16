@@ -45,7 +45,7 @@ class PengaduanService
                 $fotoAwalPath = 'pengaduan_bukti/'.$filename;
             }
 
-            $citizen->loadMissing('penduduk');
+            $citizen->loadMissing('masyarakat');
 
             $pengaduan = Pengaduan::create([
                 'kode_pengaduan' => $kodePengaduan,
@@ -54,8 +54,8 @@ class PengaduanService
                 'judul' => trim((string) $data['judul']),
                 'deskripsi' => trim((string) $data['deskripsi']),
                 'lokasi' => trim((string) $data['lokasi']),
-                'rt' => ! empty($data['rt']) ? trim((string) $data['rt']) : ($citizen->penduduk?->rt ?? $citizen->wilayah_rt),
-                'dusun' => ! empty($data['dusun']) ? trim((string) $data['dusun']) : ($citizen->penduduk?->dusun ?? $citizen->wilayah_dusun),
+                'rt' => ! empty($data['rt']) ? trim((string) $data['rt']) : ($citizen->masyarakat?->rt ?? $citizen->wilayah_rt),
+                'dusun' => ! empty($data['dusun']) ? trim((string) $data['dusun']) : ($citizen->masyarakat?->dusun ?? $citizen->wilayah_dusun),
                 'foto_awal_path' => $fotoAwalPath,
                 'status' => Pengaduan::STATUS_BARU,
             ]);

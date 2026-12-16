@@ -151,8 +151,15 @@ class _RtFollowUpScreenState extends State<RtFollowUpScreen> {
         ),
       ),
       body: SafeArea(
+        top: false,
+        bottom: true,
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
           children: <Widget>[
             // Ringkasan Tiket
             AppCard(

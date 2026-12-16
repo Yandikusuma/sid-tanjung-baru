@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/app_card.dart';
 import '../auth/models/user_model.dart';
 import '../auth/providers/auth_provider.dart';
 import '../auth/screens/account_screen.dart';
@@ -31,10 +30,10 @@ class _RtKadusShellState extends State<RtKadusShell> {
       GlobalKey<RtDisposisiTabState>();
 
   static const List<String> _tabTitles = <String>[
-    'Disposisi',
-    'Riwayat',
-    'Notif',
-    'Akun',
+    'Disposisi Lapangan',
+    'Riwayat Penyelesaian',
+    'Notifikasi Tugas',
+    'Akun Petugas',
   ];
 
   void _openQrVerify() {
@@ -72,6 +71,50 @@ class _RtKadusShellState extends State<RtKadusShell> {
     });
   }
 
+  PreferredSizeWidget? _buildAppBar(String wilayah) {
+    // Tab 0 (Disposisi) menggunakan hero gelap terintegrasi penuh setara CitizenHomeTab.
+    if (_currentIndex == 0) return null;
+
+    return AppBar(
+      toolbarHeight: 64,
+      titleSpacing: AppSpacing.lg,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            _tabTitles[_currentIndex],
+            style: AppTypography.sectionTitle.copyWith(fontSize: 17),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 1),
+          Text(
+            'RT / Kepala Dusun • $wilayah',
+            style: AppTypography.caption.copyWith(
+              color: AppColors.secondary,
+              fontWeight: FontWeight.w600,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        IconButton(
+          tooltip: 'Verifikasi QR Dokumen',
+          onPressed: _openQrVerify,
+          icon: const Icon(
+            LucideIcons.qrCode,
+            size: 20,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final UserModel? user = context.watch<AuthProvider>().currentUser;
@@ -86,51 +129,7 @@ class _RtKadusShellState extends State<RtKadusShell> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: AppSpacing.lg,
-        title: Row(
-          children: <Widget>[
-            const SidMonogram(size: 34),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    'RT / Kepala Dusun • ${_tabTitles[_currentIndex]}',
-                    style: AppTypography.sectionTitle.copyWith(fontSize: 15),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    wilayah,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Verifikasi QR Dokumen',
-            onPressed: _openQrVerify,
-            icon: const Icon(
-              LucideIcons.qrCode,
-              size: 20,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-        ],
-      ),
+      appBar: _buildAppBar(wilayah),
       body: IndexedStack(
         index: _currentIndex,
         children: <Widget>[
@@ -138,6 +137,8 @@ class _RtKadusShellState extends State<RtKadusShell> {
             key: _activeTabKey,
             completedOnly: false,
             onDataMutated: () => _historyTabKey.currentState?.reload(),
+            onOpenQrVerify: _openQrVerify,
+            onOpenNotifications: () => _switchToTab(2),
           ),
           RtDisposisiTab(
             key: _historyTabKey,
@@ -149,7 +150,15 @@ class _RtKadusShellState extends State<RtKadusShell> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
+          color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Color(0x0A222A23),
+              blurRadius: 12,
+              offset: Offset(0, -2),
+            ),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: _currentIndex,

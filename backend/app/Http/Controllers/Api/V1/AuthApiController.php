@@ -8,8 +8,8 @@ use App\Http\Requests\Api\V1\RegisterApiRequest;
 use App\Http\Requests\Api\V1\UpdatePasswordApiRequest;
 use App\Http\Requests\Api\V1\UpdateProfileApiRequest;
 use App\Http\Resources\Api\V1\UserResource;
+use App\Models\Masyarakat;
 use App\Models\Notifikasi;
-use App\Models\Penduduk;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\NotifikasiService;
@@ -37,23 +37,23 @@ class AuthApiController extends Controller
         $validated = $request->validated();
 
         $user = DB::transaction(function () use ($validated, $request): User {
-            $matchedPenduduk = Penduduk::where('nik', $validated['nik'])->first();
-            $pendudukId = null;
+            $matchedMasyarakat = Masyarakat::where('nik', $validated['nik'])->first();
+            $masyarakatId = null;
 
-            if ($matchedPenduduk && ! User::where('penduduk_id', $matchedPenduduk->id)->exists()) {
-                $pendudukId = $matchedPenduduk->id;
+            if ($matchedMasyarakat && ! User::where('masyarakat_id', $matchedMasyarakat->id)->exists()) {
+                $masyarakatId = $matchedMasyarakat->id;
             }
 
             $created = User::create([
-                'penduduk_id' => $pendudukId,
+                'masyarakat_id' => $masyarakatId,
                 'nama' => trim((string) $validated['nama']),
                 'nik' => $validated['nik'],
                 'email' => $validated['email'],
                 'no_hp' => ! empty($validated['no_hp']) ? trim((string) $validated['no_hp']) : null,
                 'password' => $validated['password'],
                 'role' => User::ROLE_MASYARAKAT,
-                'wilayah_rt' => $matchedPenduduk?->rt,
-                'wilayah_dusun' => $matchedPenduduk?->dusun,
+                'wilayah_rt' => $matchedMasyarakat?->rt,
+                'wilayah_dusun' => $matchedMasyarakat?->dusun,
                 'status_akun' => User::STATUS_MENUNGGU,
             ]);
 
@@ -79,7 +79,7 @@ class AuthApiController extends Controller
                 deskripsi: sprintf('Warga %s (NIK %s) mendaftar akun mobile (status menunggu).', $created->nama, $created->nik),
             );
 
-            return $created->load('penduduk');
+            return $created->load('masyarakat');
         });
 
         return $this->successResponse(
@@ -95,7 +95,7 @@ class AuthApiController extends Controller
         $identifier = $validated['identifier'];
         $deviceName = $validated['device_name'] ?? 'sid-android-app';
 
-        $user = User::with('penduduk')
+        $user = User::with('masyarakat')
             ->where(function ($query) use ($identifier): void {
                 $query->whereRaw('LOWER(email) = ?', [strtolower($identifier)])
                     ->orWhere('nik', $identifier);
@@ -136,7 +136,7 @@ class AuthApiController extends Controller
         return $this->successResponse([
             'token' => $token,
             'token_type' => 'Bearer',
-            'user' => new UserResource($user->fresh('penduduk')),
+            'user' => new UserResource($user->fresh('masyarakat')),
         ], 'Berhasil masuk ke SID Desa Tanjung Baru.');
     }
 
@@ -162,7 +162,7 @@ class AuthApiController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user()->load('penduduk');
+        $user = $request->user()->load('masyarakat');
         $unreadCount = Notifikasi::where('user_id', $user->id)
             ->whereNull('dibaca_at')
             ->count();
@@ -193,7 +193,7 @@ class AuthApiController extends Controller
         );
 
         return $this->successResponse(
-            new UserResource($user->fresh('penduduk')),
+            new UserResource($user->fresh('masyarakat')),
             'Profil akun berhasil diperbarui.'
         );
     }

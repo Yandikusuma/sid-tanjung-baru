@@ -53,8 +53,8 @@
                             <p class="text-[12px] text-[#6D7065] tabular-nums-strict">{{ $row->nomor_surat ?: 'Belum terbit' }}</p>
                         </td>
                         <td>
-                            <p class="font-semibold text-[#222A23]">{{ $row->penduduk?->nama_lengkap ?? $row->user?->nama ?? '-' }}</p>
-                            <p class="text-[12px] text-[#6D7065]">{{ $row->penduduk ? $row->penduduk->dusun . ' · RT ' . $row->penduduk->rt : '-' }}</p>
+                            <p class="font-semibold text-[#222A23]">{{ $row->masyarakat?->nama_lengkap ?? $row->user?->nama ?? '-' }}</p>
+                            <p class="text-[12px] text-[#6D7065]">{{ $row->masyarakat ? $row->masyarakat->dusun . ' · RT ' . $row->masyarakat->rt : '-' }}</p>
                         </td>
                         <td>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-[6px] bg-[#EFECE3] text-[#222A23] text-[12px] font-bold mr-1.5">

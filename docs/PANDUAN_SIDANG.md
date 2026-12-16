@@ -91,7 +91,7 @@ Kata sandi seluruh akun: **`Simulasi123!`**
 Pastikan detail implementasi berikut selaras dengan teks dan tabel pada naskah BAB IV (Perancangan & Implementasi) serta BAB V (Pengujian):
 
 1. **Kunci Skema Basis Data (Tepat 14 Tabel MySQL)**:
-   - Seluruh 14 tabel tetap terkunci sesuai perancangan (`penduduk`, `users`, `jenis_surat`, `pengajuan_surat`, `lampiran_surat`, `riwayat_status_surat`, `pengaduan`, `tanggapan_pengaduan`, `profil_desa`, `informasi_publik`, `anggaran_desa`, `notifikasi`, `log_aktivitas`, `personal_access_tokens`) tanpa tabel ringkasan/cache redundan.
+   - Seluruh 14 tabel tetap terkunci sesuai perancangan (`masyarakat`, `users`, `jenis_surat`, `pengajuan_surat`, `lampiran_surat`, `riwayat_status_surat`, `pengaduan`, `tanggapan_pengaduan`, `profil_desa`, `informasi_publik`, `anggaran_desa`, `notifikasi`, `log_aktivitas`, `personal_access_tokens`) tanpa tabel ringkasan/cache redundan.
 2. **Penyelarasan Minor Kolom Implementasi**:
    - `users.last_login_at` ditambahkan untuk merekam waktu autentikasi terakhir pengguna Web & Mobile.
    - `jenis_surat.estimasi_hari` ditambahkan untuk menampilkan estimasi lama penyelesaian (dalam hari kerja) pada katalog surat mobile dan web.

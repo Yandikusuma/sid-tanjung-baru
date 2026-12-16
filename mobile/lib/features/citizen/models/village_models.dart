@@ -449,8 +449,9 @@ class PengajuanSuratModel {
     this.jenisSuratKode,
     required this.jenisSuratNama,
     this.jenisSuratEstimasiHari = 2,
-    this.pendudukNama,
-    this.pendudukNik,
+    this.masyarakatId,
+    this.masyarakatNama,
+    this.masyarakatNik,
     this.diverifikasiOleh,
     this.diverifikasiAt,
     this.disetujuiOleh,
@@ -480,8 +481,9 @@ class PengajuanSuratModel {
   final String? jenisSuratKode;
   final String jenisSuratNama;
   final int jenisSuratEstimasiHari;
-  final String? pendudukNama;
-  final String? pendudukNik;
+  final int? masyarakatId;
+  final String? masyarakatNama;
+  final String? masyarakatNik;
   final String? diverifikasiOleh;
   final String? diverifikasiAt;
   final String? disetujuiOleh;
@@ -511,8 +513,9 @@ class PengajuanSuratModel {
     final Map<String, dynamic>? jenis = json['jenis_surat'] is Map<String, dynamic>
         ? json['jenis_surat'] as Map<String, dynamic>
         : null;
-    final Map<String, dynamic>? penduduk = json['penduduk'] is Map<String, dynamic>
-        ? json['penduduk'] as Map<String, dynamic>
+    final dynamic rawMasyarakat = json['masyarakat'] ?? json['penduduk'];
+    final Map<String, dynamic>? masyarakat = rawMasyarakat is Map<String, dynamic>
+        ? rawMasyarakat
         : null;
 
     return PengajuanSuratModel(
@@ -529,8 +532,9 @@ class PengajuanSuratModel {
       jenisSuratKode: jenis?['kode']?.toString(),
       jenisSuratNama: (jenis?['nama'] ?? 'Pengajuan Surat').toString(),
       jenisSuratEstimasiHari: (jenis?['estimasi_hari'] as num?)?.toInt() ?? 2,
-      pendudukNama: penduduk?['nama_lengkap']?.toString(),
-      pendudukNik: penduduk?['nik']?.toString(),
+      masyarakatId: (json['masyarakat_id'] as num?)?.toInt() ?? (masyarakat?['id'] as num?)?.toInt(),
+      masyarakatNama: masyarakat?['nama_lengkap']?.toString(),
+      masyarakatNik: masyarakat?['nik']?.toString(),
       diverifikasiOleh: json['diverifikasi_oleh']?.toString(),
       diverifikasiAt: json['diverifikasi_at']?.toString(),
       disetujuiOleh: json['disetujui_oleh']?.toString(),

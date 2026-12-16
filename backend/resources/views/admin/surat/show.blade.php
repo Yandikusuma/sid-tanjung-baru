@@ -27,23 +27,23 @@
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
                     <div>
                         <dt class="text-[12px] font-semibold uppercase tracking-wide text-[#6D7065]">Nama Pemohon</dt>
-                        <dd class="mt-0.5 font-semibold text-[#222A23]">{{ $surat->penduduk?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</dd>
+                        <dd class="mt-0.5 font-semibold text-[#222A23]">{{ $surat->masyarakat?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</dd>
                     </div>
                     <div>
                         <dt class="text-[12px] font-semibold uppercase tracking-wide text-[#6D7065]">NIK / No. KK</dt>
                         <dd class="mt-0.5 font-medium text-[#222A23] tabular-nums-strict">
-                            {{ $surat->penduduk?->nik ?? '-' }}
-                            @if ($surat->penduduk?->no_kk)
-                                <span class="block text-[12px] text-[#6D7065]">KK: {{ $surat->penduduk->no_kk }}</span>
+                            {{ $surat->masyarakat?->nik ?? '-' }}
+                            @if ($surat->masyarakat?->no_kk)
+                                <span class="block text-[12px] text-[#6D7065]">KK: {{ $surat->masyarakat->no_kk }}</span>
                             @endif
                         </dd>
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-[12px] font-semibold uppercase tracking-wide text-[#6D7065]">Alamat &amp; Wilayah</dt>
                         <dd class="mt-0.5 text-[#222A23]">
-                            {{ $surat->penduduk?->alamat ?? '-' }}
-                            @if ($surat->penduduk)
-                                <span class="text-[#6D7065]"> (RT {{ $surat->penduduk->rt }} · {{ $surat->penduduk->dusun }})</span>
+                            {{ $surat->masyarakat?->alamat ?? '-' }}
+                            @if ($surat->masyarakat)
+                                <span class="text-[#6D7065]"> (RT {{ $surat->masyarakat->rt }} · {{ $surat->masyarakat->dusun }})</span>
                             @endif
                         </dd>
                     </div>

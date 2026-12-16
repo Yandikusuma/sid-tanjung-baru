@@ -129,7 +129,12 @@ void main() {
         expect(find.byKey(const Key('login_submit_button')), findsOneWidget);
         expect(find.byKey(const Key('server_settings_button')), findsOneWidget);
         expect(find.byKey(const Key('open_qr_verify_button')), findsOneWidget);
-        expect(find.text('Verifikasi QR Dokumen'), findsOneWidget);
+        expect(find.text('Desa Tanjung Baru'), findsOneWidget);
+        expect(find.text('TB'), findsOneWidget);
+        expect(
+          find.text('Verifikasi Keaslian Surat (Tanpa Login)'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );

@@ -35,7 +35,7 @@ class SuratController extends Controller
             'disetujui' => PengajuanSurat::where('status', PengajuanSurat::STATUS_DISETUJUI)->count(),
         ];
 
-        $query = PengajuanSurat::with(['jenisSurat', 'penduduk', 'user'])
+        $query = PengajuanSurat::with(['jenisSurat', 'masyarakat', 'user'])
             ->orderByRaw("CASE WHEN status = 'menunggu_verifikasi' THEN 0 WHEN status = 'perlu_perbaikan' THEN 1 WHEN status = 'menunggu_persetujuan' THEN 2 ELSE 3 END")
             ->latest('updated_at');
 
@@ -44,7 +44,7 @@ class SuratController extends Controller
                 $q->where('kode_pengajuan', 'like', "%{$search}%")
                     ->orWhere('nomor_surat', 'like', "%{$search}%")
                     ->orWhere('kode_cetak', 'like', "%{$search}%")
-                    ->orWhereHas('penduduk', function ($p) use ($search): void {
+                    ->orWhereHas('masyarakat', function ($p) use ($search): void {
                         $p->where('nama_lengkap', 'like', "%{$search}%")
                             ->orWhere('nik', 'like', "%{$search}%");
                     });
@@ -75,7 +75,7 @@ class SuratController extends Controller
     {
         $surat->load([
             'jenisSurat',
-            'penduduk',
+            'masyarakat',
             'user',
             'verifikator',
             'penyetuju',

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_states.dart';
@@ -208,8 +209,15 @@ class _QrVerifyScreenState extends State<QrVerifyScreen> {
         ],
       ),
       body: SafeArea(
+        top: false,
+        bottom: true,
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
           children: <Widget>[
             // Panel Pemindai Kamera
             AppCard(
@@ -521,7 +529,7 @@ class _QrVerifyScreenState extends State<QrVerifyScreen> {
                         ),
                       ),
                       Text(
-                        res.instansi ?? 'Pemerintah Desa Tanjung Baru',
+                        cleanDisplayText(res.instansi ?? 'Pemerintah Desa Tanjung Baru'),
                         style: AppTypography.caption.copyWith(
                           color: AppColors.successText,
                         ),
@@ -574,7 +582,7 @@ class _QrVerifyScreenState extends State<QrVerifyScreen> {
                   _DetailRow(
                     label: 'Disahkan Oleh',
                     value: res.penandatanganNama != null
-                        ? '${res.penandatanganJabatan} (${res.penandatanganNama})'
+                        ? '${res.penandatanganJabatan} (${cleanDisplayText(res.penandatanganNama)})'
                         : res.penandatanganJabatan!,
                   ),
                 ],

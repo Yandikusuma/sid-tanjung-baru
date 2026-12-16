@@ -329,10 +329,13 @@ class CitizenActivityTabState extends State<CitizenActivityTab> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(item.jenisSuratNama, style: AppTypography.cardTitle),
+                Text(
+                  cleanDisplayText(item.jenisSuratNama),
+                  style: AppTypography.cardTitle,
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  item.keperluan,
+                  cleanDisplayText(item.keperluan),
                   style: AppTypography.caption,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -439,7 +442,10 @@ class CitizenActivityTabState extends State<CitizenActivityTab> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(item.judul, style: AppTypography.cardTitle),
+              Text(
+                cleanDisplayText(item.judul),
+                style: AppTypography.cardTitle,
+              ),
               const SizedBox(height: 4),
               Text(
                 '${item.kategoriLabel} • ${item.lokasiLengkap}',

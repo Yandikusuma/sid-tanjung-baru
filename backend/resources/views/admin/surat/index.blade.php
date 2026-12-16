@@ -86,9 +86,9 @@
                             </p>
                         </td>
                         <td>
-                            <p class="font-semibold text-[#222A23]">{{ $row->penduduk?->nama_lengkap ?? $row->user?->nama ?? '-' }}</p>
+                            <p class="font-semibold text-[#222A23]">{{ $row->masyarakat?->nama_lengkap ?? $row->user?->nama ?? '-' }}</p>
                             <p class="text-[12px] text-[#6D7065] tabular-nums-strict">
-                                NIK: {{ $row->penduduk?->nik ?? '-' }}
+                                NIK: {{ $row->masyarakat?->nik ?? '-' }}
                             </p>
                         </td>
                         <td>

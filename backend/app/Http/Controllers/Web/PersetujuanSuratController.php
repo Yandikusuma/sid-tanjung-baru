@@ -32,7 +32,7 @@ class PersetujuanSuratController extends Controller
             'ditolak' => PengajuanSurat::where('status', PengajuanSurat::STATUS_DITOLAK)->count(),
         ];
 
-        $suratList = PengajuanSurat::with(['jenisSurat', 'penduduk', 'user', 'verifikator'])
+        $suratList = PengajuanSurat::with(['jenisSurat', 'masyarakat', 'user', 'verifikator'])
             ->where('status', $tab)
             ->latest('updated_at')
             ->paginate(10)
@@ -49,7 +49,7 @@ class PersetujuanSuratController extends Controller
     {
         $surat->load([
             'jenisSurat',
-            'penduduk',
+            'masyarakat',
             'user',
             'verifikator',
             'penyetuju',

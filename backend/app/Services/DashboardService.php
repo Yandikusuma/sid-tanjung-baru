@@ -91,7 +91,7 @@ class DashboardService
             ->values()
             ->all();
 
-        $antreanSuratQuery = PengajuanSurat::with(['jenisSurat', 'penduduk', 'user']);
+        $antreanSuratQuery = PengajuanSurat::with(['jenisSurat', 'masyarakat', 'user']);
 
         if ($isKades) {
             $antreanSuratQuery->orderByRaw(

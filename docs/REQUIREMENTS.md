@@ -10,7 +10,7 @@ Dokumen ini mengunci 21 Use Cases (`UC-01`–`UC-21`), 7 jenis surat dinamis awa
 
 | Kode | Nama Use Case | Aktor Utama | Platform | Deskripsi Singkat & Kriteria Penerimaan |
 |---|---|---|---|---|
-| `UC-01` | Registrasi Akun Warga | `masyarakat` | Mobile | Warga mendaftar dengan NIK (16 digit), nama, email, no. HP, dan kata sandi. Sistem mencocokkan NIK pada tabel `penduduk`; akun dibuat dengan `status_akun = menunggu`. |
+| `UC-01` | Registrasi Akun Warga | `masyarakat` | Mobile | Warga mendaftar dengan NIK (16 digit), nama, email, no. HP, dan kata sandi. Sistem mencocokkan NIK pada tabel `masyarakat`; akun dibuat dengan `status_akun = menunggu`. |
 | `UC-02` | Login & Autentikasi Role | Semua 4 Role | Web & Mobile | Login email/NIK + kata sandi. Hanya akun berstatus `aktif` yang diizinkan masuk. Web menggunakan Session+CSRF (`staf_desa`, `kepala_desa`); Mobile menggunakan Sanctum Bearer Token dan mengarahkan otomatis ke shell `masyarakat` atau `rt_kadus`. |
 | `UC-03` | Kelola Profil & Ubah Kata Sandi | Semua 4 Role | Web & Mobile | Pengguna memperbarui nama tampilan/no. HP serta mengganti kata sandi dengan verifikasi kata sandi lama. |
 | `UC-04` | Melihat Profil Desa & Informasi Publik | `masyarakat`, `rt_kadus` | Mobile | Warga dan RT/Kepala Dusun membaca Profil Resmi Desa Tanjung Baru serta artikel berita, pengumuman, dan agenda kegiatan berstatus `terbit`. |

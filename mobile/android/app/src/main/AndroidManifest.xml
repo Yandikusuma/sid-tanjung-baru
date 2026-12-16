@@ -8,7 +8,7 @@
         android:required="false" />
 
     <application
-        android:label="SID Tanjung Baru"
+        android:label="Desa Tanjung Baru"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">

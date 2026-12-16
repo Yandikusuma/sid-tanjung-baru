@@ -1,6 +1,40 @@
+/// Membersihkan penanda `[DATA SIMULASI]` pada teks tampilan UI tanpa mengubah data tersimpan.
+String cleanDisplayText(String? text) => AppFormatters.cleanDisplayText(text);
+
 /// Pemformat angka Rupiah, tanggal Bahasa Indonesia, dan ukuran berkas
 /// yang deterministik (tidak bergantung inisialisasi locale eksternal).
 abstract final class AppFormatters {
+  static final RegExp _simulasiPattern = RegExp(
+    r'\s*\[DATA\s+SIMULASI\]\s*',
+    caseSensitive: false,
+  );
+
+  /// Menghapus penanda `[DATA SIMULASI]` secara bersih khusus untuk tampilan UI.
+  static String cleanDisplayText(String? text) {
+    if (text == null) return '';
+    final String cleaned = text
+        .replaceAll(_simulasiPattern, ' ')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .replaceAll(RegExp(r'^[\s\-•|]+|[\s\-•|]+$'), '')
+        .trim();
+    return cleaned.isEmpty ? text.trim() : cleaned;
+  }
+
+  /// Menghasilkan maksimal 2 huruf inisial yang bersih dari nama pengguna.
+  static String initials(String? name, {String fallback = 'TB'}) {
+    final String cleaned = cleanDisplayText(name);
+    if (cleaned.isEmpty) return fallback;
+    final List<String> parts = cleaned
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return fallback;
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+    return (parts.first.substring(0, 1) + parts[1].substring(0, 1))
+        .toUpperCase();
+  }
   static const List<String> _monthsShort = <String>[
     'Jan',
     'Feb',

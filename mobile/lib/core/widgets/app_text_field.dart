@@ -29,6 +29,7 @@ class AppTextField extends StatefulWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.autofillHints,
+    this.fillColor,
   });
 
   final String label;
@@ -50,6 +51,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
+  final Color? fillColor;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -109,8 +111,9 @@ class _AppTextFieldState extends State<AppTextField> {
             hintText: widget.hintText,
             helperText: hasServerError ? null : widget.helperText,
             counterText: '',
-            fillColor:
-                widget.enabled ? AppColors.surface : AppColors.mutedSurface,
+            fillColor: widget.enabled
+                ? (widget.fillColor ?? AppColors.surface)
+                : AppColors.mutedSurface,
             prefixIcon: widget.prefixIcon != null
                 ? Icon(
                     widget.prefixIcon,

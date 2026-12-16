@@ -5,19 +5,17 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_motion.dart';
 import '../../../core/widgets/app_states.dart';
 import '../../auth/widgets/server_settings_sheet.dart';
-import '../../verification/screens/qr_verify_screen.dart';
 import '../models/village_models.dart';
 import '../services/village_api_service.dart';
-import 'apbdes_screen.dart';
 import 'pengaduan_form_screen.dart';
 import 'surat_form_screen.dart';
 
-/// Tab 2 CitizenShell — Pusat Layanan Warga (7 Jenis Surat Dinamis, Pengaduan,
-/// Transparansi APBDes, dan Verifikasi QR — UC-06, UC-08, UC-09).
+/// Tab 2 CitizenShell — Pusat Layanan Warga (Pengaduan & 7 Jenis Surat Dinamis — UC-06, UC-08).
 class CitizenServicesTab extends StatefulWidget {
   const CitizenServicesTab({
     super.key,
@@ -119,128 +117,123 @@ class _CitizenServicesTabState extends State<CitizenServicesTab> {
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
-          // Aksi Pengaduan & Layanan Terkait
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.mutedSurface,
-                        borderRadius: AppRadii.smRadius,
-                      ),
-                      child: const Icon(
-                        LucideIcons.messageSquare,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    const Expanded(
+          // Featured Dark-Emerald Pengaduan Banner Card
+          FadeSlideIn(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x14222A23),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: _openPengaduanForm,
+                  splashColor: AppColors.surface.withValues(alpha: 0.1),
+                  child: CustomPaint(
+                    painter: const ContourPatternPainter(),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Text(
-                            'Pengaduan Masyarakat',
-                            style: AppTypography.cardTitle,
+                          Row(
+                            children: <Widget>[
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColors.accent.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.accent
+                                        .withValues(alpha: 0.55),
+                                  ),
+                                ),
+                                child: const Icon(
+                                  LucideIcons.messageSquare,
+                                  size: 20,
+                                  color: Color(0xFFE5C98F),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'Pengaduan Masyarakat',
+                                      style: AppTypography.cardTitle.copyWith(
+                                        color: AppColors.surface,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Laporkan kendala fasilitas atau layanan desa disertai foto bukti.',
+                                      style: AppTypography.caption.copyWith(
+                                        color: AppColors.textOnPrimary
+                                            .withValues(alpha: 0.8),
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'Laporkan kendala fasilitas atau layanan desa disertai foto bukti.',
-                            style: AppTypography.caption,
+                          const SizedBox(height: 14),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color:
+                                      AppColors.accent.withValues(alpha: 0.65),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    'Buat Aduan',
+                                    style: AppTypography.label.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  const Icon(
+                                    LucideIcons.arrowRight,
+                                    size: 15,
+                                    color: AppColors.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppButton(
-                  label: 'Buat Pengaduan Baru',
-                  icon: LucideIcons.plus,
-                  variant: AppButtonVariant.primary,
-                  onPressed: _openPengaduanForm,
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ApbdesScreen(),
-                      ),
-                    );
-                  },
-                  child: const Row(
-                    children: <Widget>[
-                      Icon(
-                        LucideIcons.wallet,
-                        size: 18,
-                        color: AppColors.secondary,
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'APBDes',
-                          style: AppTypography.label,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Icon(
-                        LucideIcons.chevronRight,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const QrVerifyScreen(),
-                      ),
-                    );
-                  },
-                  child: const Row(
-                    children: <Widget>[
-                      Icon(
-                        LucideIcons.qrCode,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'Verifikasi QR',
-                          style: AppTypography.label,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Icon(
-                        LucideIcons.chevronRight,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ),
           const SizedBox(height: AppSpacing.xl),
 
@@ -249,9 +242,9 @@ class _CitizenServicesTabState extends State<CitizenServicesTab> {
             'Pelayanan Surat Administrasi',
             style: AppTypography.sectionTitle,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
-            'Pilih jenis surat di bawah untuk melihat persyaratan berkas dan mengajukan permohonan online.',
+            'Pilih jenis surat untuk melihat syarat berkas dan mengajukan secara online.',
             style: AppTypography.caption,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -260,6 +253,22 @@ class _CitizenServicesTabState extends State<CitizenServicesTab> {
             controller: _searchController,
             decoration: InputDecoration(
               hintText: 'Cari jenis surat (SKD, SKU, SKTM...)',
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+              ),
               prefixIcon: const Icon(
                 LucideIcons.search,
                 size: 18,
@@ -325,77 +334,148 @@ class _CitizenServicesTabState extends State<CitizenServicesTab> {
           else
             ...filtered.map(
               (jenis) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: AppCard(
+                  padding: const EdgeInsets.all(14),
                   onTap: () => _openSuratForm(jenis),
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: AppColors.mutedSurface,
-                              borderRadius: AppRadii.smRadius,
-                            ),
-                            child: Text(
-                              jenis.kode,
-                              style: AppTypography.tabular(
-                                AppTypography.caption.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                      // Lencana Kode Surat
+                      Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 52,
+                          minHeight: 46,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.mutedSurface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.border.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          jenis.kode,
+                          style: AppTypography.tabular(
+                            AppTypography.caption.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              'Estimasi ${jenis.estimasiHari} hari kerja',
-                              style: AppTypography.caption,
-                            ),
-                          ),
-                          const Icon(
-                            LucideIcons.chevronRight,
-                            size: 18,
-                            color: AppColors.textSecondary,
-                          ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(jenis.nama, style: AppTypography.cardTitle),
-                      if (jenis.deskripsi != null &&
-                          jenis.deskripsi!.trim().isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 2),
-                        Text(
-                          jenis.deskripsi!.trim(),
-                          style: AppTypography.caption,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    cleanDisplayText(jenis.nama),
+                                    style: AppTypography.cardTitle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 2),
+                                  child: Icon(
+                                    LucideIcons.chevronRight,
+                                    size: 17,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (jenis.deskripsi != null &&
+                                cleanDisplayText(jenis.deskripsi)
+                                    .isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 3),
+                              Text(
+                                cleanDisplayText(jenis.deskripsi),
+                                style: AppTypography.caption,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: <Widget>[
+                                _MicroMetaChip(
+                                  icon: LucideIcons.clock,
+                                  text: 'Estimasi ${jenis.estimasiHari} hari',
+                                ),
+                                _MicroMetaChip(
+                                  icon: LucideIcons.fileCheck,
+                                  text:
+                                      '${jenis.syaratLampiran.length} berkas syarat',
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                      if (jenis.syaratLampiran.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Syarat: ${jenis.syaratLampiran.take(3).join(', ')}${jenis.syaratLampiran.length > 3 ? ' (+${jenis.syaratLampiran.length - 3} lainnya)' : ''}',
-                          style: AppTypography.caption.copyWith(
-                            color: AppColors.secondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
           const SizedBox(height: AppSpacing.xl),
+        ],
+      ),
+    );
+  }
+}
+
+class _MicroMetaChip extends StatelessWidget {
+  const _MicroMetaChip({
+    required this.icon,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 12, color: AppColors.secondary),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.tabular(
+                AppTypography.caption.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

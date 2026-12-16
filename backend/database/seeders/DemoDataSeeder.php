@@ -6,8 +6,8 @@ use App\Models\AnggaranDesa;
 use App\Models\InformasiPublik;
 use App\Models\JenisSurat;
 use App\Models\LogAktivitas;
+use App\Models\Masyarakat;
 use App\Models\Notifikasi;
-use App\Models\Penduduk;
 use App\Models\Pengaduan;
 use App\Models\PengajuanSurat;
 use App\Models\RiwayatStatusSurat;
@@ -128,9 +128,9 @@ class DemoDataSeeder extends Seeder
             ],
         ];
 
-        $pendudukMap = [];
+        $masyarakatMap = [];
         foreach ($pendudukData as $row) {
-            $pendudukMap[$row['nik']] = Penduduk::updateOrCreate(
+            $masyarakatMap[$row['nik']] = Masyarakat::updateOrCreate(
                 ['nik' => $row['nik']],
                 $row
             );
@@ -140,7 +140,7 @@ class DemoDataSeeder extends Seeder
         $kades = User::updateOrCreate(
             ['email' => 'kades@tanjungbaru.test'],
             [
-                'penduduk_id' => null,
+                'masyarakat_id' => null,
                 'nama' => 'H. Hendra Wijaya [DATA SIMULASI]',
                 'nik' => null,
                 'no_hp' => '081200000001',
@@ -157,7 +157,7 @@ class DemoDataSeeder extends Seeder
         $staf = User::updateOrCreate(
             ['email' => 'staf@tanjungbaru.test'],
             [
-                'penduduk_id' => null,
+                'masyarakat_id' => null,
                 'nama' => 'Rina Kartika [DATA SIMULASI]',
                 'nik' => null,
                 'no_hp' => '081200000002',
@@ -175,7 +175,7 @@ class DemoDataSeeder extends Seeder
         $kadus1 = User::updateOrCreate(
             ['email' => 'kadus1@tanjungbaru.test'],
             [
-                'penduduk_id' => $pendudukMap['1505000000000001']->id,
+                'masyarakat_id' => $masyarakatMap['1505000000000001']->id,
                 'nama' => 'Slamet Riyadi [DATA SIMULASI]',
                 'nik' => '1505000000000001',
                 'no_hp' => '081200000003',
@@ -193,7 +193,7 @@ class DemoDataSeeder extends Seeder
         $kadus2 = User::updateOrCreate(
             ['email' => 'kadus2@tanjungbaru.test'],
             [
-                'penduduk_id' => $pendudukMap['1505000000000002']->id,
+                'masyarakat_id' => $masyarakatMap['1505000000000002']->id,
                 'nama' => 'M. Yusuf Pratama [DATA SIMULASI]',
                 'nik' => '1505000000000002',
                 'no_hp' => '081200000004',
@@ -211,7 +211,7 @@ class DemoDataSeeder extends Seeder
         $warga1 = User::updateOrCreate(
             ['email' => 'warga1@tanjungbaru.test'],
             [
-                'penduduk_id' => $pendudukMap['1505000000000003']->id,
+                'masyarakat_id' => $masyarakatMap['1505000000000003']->id,
                 'nama' => 'Budi Santoso [DATA SIMULASI]',
                 'nik' => '1505000000000003',
                 'no_hp' => '081200000005',
@@ -229,7 +229,7 @@ class DemoDataSeeder extends Seeder
         $warga2 = User::updateOrCreate(
             ['email' => 'warga2@tanjungbaru.test'],
             [
-                'penduduk_id' => $pendudukMap['1505000000000004']->id,
+                'masyarakat_id' => $masyarakatMap['1505000000000004']->id,
                 'nama' => 'Siti Aminah [DATA SIMULASI]',
                 'nik' => '1505000000000004',
                 'no_hp' => '081200000006',
@@ -247,7 +247,7 @@ class DemoDataSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'wargabaru@tanjungbaru.test'],
             [
-                'penduduk_id' => $pendudukMap['1505000000000005']->id,
+                'masyarakat_id' => $masyarakatMap['1505000000000005']->id,
                 'nama' => 'Ahmad Fauzi [DATA SIMULASI]',
                 'nik' => '1505000000000005',
                 'no_hp' => '081200000007',
@@ -385,7 +385,7 @@ class DemoDataSeeder extends Seeder
                 ['kode_pengajuan' => 'REQ-2026-0001'],
                 [
                     'user_id' => $warga1->id,
-                    'penduduk_id' => $pendudukMap['1505000000000003']->id,
+                    'masyarakat_id' => $masyarakatMap['1505000000000003']->id,
                     'jenis_surat_id' => $skd->id,
                     'keperluan' => '[DATA SIMULASI] Persyaratan administrasi pembukaan rekening bank',
                     'data_isian' => [
@@ -450,7 +450,7 @@ class DemoDataSeeder extends Seeder
                 ['kode_pengajuan' => 'REQ-2026-0002'],
                 [
                     'user_id' => $warga2->id,
-                    'penduduk_id' => $pendudukMap['1505000000000004']->id,
+                    'masyarakat_id' => $masyarakatMap['1505000000000004']->id,
                     'jenis_surat_id' => $sku->id,
                     'keperluan' => '[DATA SIMULASI] Pengajuan kredit modal usaha mikro',
                     'data_isian' => [
@@ -496,7 +496,7 @@ class DemoDataSeeder extends Seeder
                 ['kode_pengajuan' => 'REQ-2026-0003'],
                 [
                     'user_id' => $warga1->id,
-                    'penduduk_id' => $pendudukMap['1505000000000003']->id,
+                    'masyarakat_id' => $masyarakatMap['1505000000000003']->id,
                     'jenis_surat_id' => $sktm->id,
                     'keperluan' => '[DATA SIMULASI] Pengajuan beasiswa pendidikan anak',
                     'data_isian' => [

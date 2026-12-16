@@ -1,5 +1,5 @@
-class PendudukSummaryModel {
-  const PendudukSummaryModel({
+class MasyarakatSummaryModel {
+  const MasyarakatSummaryModel({
     required this.id,
     required this.nik,
     this.noKk,
@@ -33,8 +33,8 @@ class PendudukSummaryModel {
   final String? dusun;
   final String? statusPenduduk;
 
-  factory PendudukSummaryModel.fromJson(Map<String, dynamic> json) {
-    return PendudukSummaryModel(
+  factory MasyarakatSummaryModel.fromJson(Map<String, dynamic> json) {
+    return MasyarakatSummaryModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       nik: (json['nik'] ?? '').toString(),
       noKk: json['no_kk']?.toString(),
@@ -80,7 +80,8 @@ class UserModel {
     this.wilayahDusun,
     required this.statusAkun,
     this.lastLoginAt,
-    this.penduduk,
+    this.masyarakatId,
+    this.masyarakat,
   });
 
   final int id;
@@ -93,7 +94,8 @@ class UserModel {
   final String? wilayahDusun;
   final String statusAkun;
   final String? lastLoginAt;
-  final PendudukSummaryModel? penduduk;
+  final int? masyarakatId;
+  final MasyarakatSummaryModel? masyarakat;
 
   bool get isMasyarakat => role == 'masyarakat';
   bool get isRtKadus => role == 'rt_kadus';
@@ -119,8 +121,8 @@ class UserModel {
       return parts.isEmpty ? 'Wilayah Desa Tanjung Baru' : parts.join(' • ');
     }
 
-    if (penduduk != null) {
-      return penduduk!.wilayahRingkas;
+    if (masyarakat != null) {
+      return masyarakat!.wilayahRingkas;
     }
 
     if (wilayahDusun != null && wilayahDusun!.trim().isNotEmpty) {
@@ -130,10 +132,10 @@ class UserModel {
     return 'Desa Tanjung Baru';
   }
 
-  String get displayNik => penduduk?.nik ?? nik ?? '-';
+  String get displayNik => masyarakat?.nik ?? nik ?? '-';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    final dynamic rawPenduduk = json['penduduk'];
+    final dynamic rawMasyarakat = json['masyarakat'] ?? json['penduduk'];
     return UserModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       nama: (json['nama'] ?? '').toString(),
@@ -145,8 +147,9 @@ class UserModel {
       wilayahDusun: json['wilayah_dusun']?.toString(),
       statusAkun: (json['status_akun'] ?? '').toString(),
       lastLoginAt: json['last_login_at']?.toString(),
-      penduduk: rawPenduduk is Map<String, dynamic>
-          ? PendudukSummaryModel.fromJson(rawPenduduk)
+      masyarakatId: (json['masyarakat_id'] as num?)?.toInt(),
+      masyarakat: rawMasyarakat is Map<String, dynamic>
+          ? MasyarakatSummaryModel.fromJson(rawMasyarakat)
           : null,
     );
   }

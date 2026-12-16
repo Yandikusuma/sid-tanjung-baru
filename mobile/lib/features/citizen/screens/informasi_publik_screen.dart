@@ -111,7 +111,10 @@ class _InformasiPublikListScreenState extends State<InformasiPublikListScreen> {
           icon: const Icon(LucideIcons.arrowLeft, size: 20),
         ),
       ),
-      body: Column(
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: Column(
         children: <Widget>[
           Container(
             color: AppColors.surface,
@@ -195,6 +198,7 @@ class _InformasiPublikListScreenState extends State<InformasiPublikListScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -267,7 +271,12 @@ class _InformasiPublikListScreenState extends State<InformasiPublikListScreen> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       itemCount: _items.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (_, index) {
@@ -319,22 +328,25 @@ class InformasiPublikCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    AppStatusBadge(
-                      status: item.kategori,
-                      customLabel: item.kategoriLabel,
-                      customTone: switch (item.kategori.toLowerCase()) {
-                        'pengumuman' => AppBadgeTone.warning,
-                        'kegiatan' => AppBadgeTone.info,
-                        _ => AppBadgeTone.success,
-                      },
-                      customIcon: switch (item.kategori.toLowerCase()) {
-                        'pengumuman' => LucideIcons.megaphone,
-                        'kegiatan' => LucideIcons.calendar,
-                        _ => LucideIcons.newspaper,
-                      },
+                    Flexible(
+                      child: AppStatusBadge(
+                        status: item.kategori,
+                        customLabel: item.kategoriLabel,
+                        customTone: switch (item.kategori.toLowerCase()) {
+                          'pengumuman' => AppBadgeTone.warning,
+                          'kegiatan' => AppBadgeTone.info,
+                          _ => AppBadgeTone.success,
+                        },
+                        customIcon: switch (item.kategori.toLowerCase()) {
+                          'pengumuman' => LucideIcons.megaphone,
+                          'kegiatan' => LucideIcons.calendar,
+                          _ => LucideIcons.newspaper,
+                        },
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       AppFormatters.shortDate(
                         item.publishedAt ?? item.createdAt,
@@ -345,16 +357,16 @@ class InformasiPublikCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  item.judul,
+                  cleanDisplayText(item.judul),
                   style: AppTypography.cardTitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (item.ringkasan != null &&
-                    item.ringkasan!.trim().isNotEmpty) ...<Widget>[
+                    cleanDisplayText(item.ringkasan).isNotEmpty) ...<Widget>[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    item.ringkasan!.trim(),
+                    cleanDisplayText(item.ringkasan),
                     style: AppTypography.bodySecondary.copyWith(fontSize: 13),
                     maxLines: compact ? 2 : 3,
                     overflow: TextOverflow.ellipsis,
@@ -371,12 +383,16 @@ class InformasiPublikCard extends StatelessWidget {
                         color: AppColors.secondary,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Jadwal: ${AppFormatters.longDate(item.tanggalKegiatan)}',
-                        style: AppTypography.tabular(
-                          AppTypography.caption.copyWith(
-                            color: AppColors.secondary,
-                            fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          'Jadwal: ${AppFormatters.longDate(item.tanggalKegiatan)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.tabular(
+                            AppTypography.caption.copyWith(
+                              color: AppColors.secondary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -488,108 +504,120 @@ class _InformasiPublikDetailScreenState
                     ),
                   ],
                 )
-              : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: <Widget>[
-                    if (item.gambarUrl != null &&
-                        item.gambarUrl!.isNotEmpty) ...<Widget>[
-                      AuthNetworkImage(
-                        url: item.gambarUrl!,
-                        requiresAuth: false,
-                        height: 210,
-                        borderRadius: AppRadii.mdRadius,
-                        previewTitle: item.judul,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    AppCard(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              AppStatusBadge(
-                                status: item.kategori,
-                                customLabel: item.kategoriLabel,
-                                customTone: switch (item.kategori.toLowerCase()) {
-                                  'pengumuman' => AppBadgeTone.warning,
-                                  'kegiatan' => AppBadgeTone.info,
-                                  _ => AppBadgeTone.success,
-                                },
-                              ),
+              : SafeArea(
+                  top: false,
+                  bottom: true,
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      MediaQuery.paddingOf(context).bottom + 24,
+                    ),
+                    children: <Widget>[
+                      if (item.gambarUrl != null &&
+                          item.gambarUrl!.isNotEmpty) ...<Widget>[
+                        AuthNetworkImage(
+                          url: item.gambarUrl!,
+                          requiresAuth: false,
+                          height: 210,
+                          borderRadius: AppRadii.mdRadius,
+                          previewTitle: cleanDisplayText(item.judul),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      AppCard(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                AppStatusBadge(
+                                  status: item.kategori,
+                                  customLabel: item.kategoriLabel,
+                                  customTone: switch (item.kategori.toLowerCase()) {
+                                    'pengumuman' => AppBadgeTone.warning,
+                                    'kegiatan' => AppBadgeTone.info,
+                                    _ => AppBadgeTone.success,
+                                  },
+                                ),
+                                Text(
+                                  AppFormatters.longDate(
+                                    item.publishedAt ?? item.createdAt,
+                                  ),
+                                  style: AppTypography.tabular(
+                                    AppTypography.caption,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              cleanDisplayText(item.judul),
+                              style: AppTypography.pageTitle,
+                            ),
+                            if (item.penulisNama != null &&
+                                cleanDisplayText(item.penulisNama)
+                                    .isNotEmpty) ...<Widget>[
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
-                                AppFormatters.longDate(
-                                  item.publishedAt ?? item.createdAt,
-                                ),
-                                style: AppTypography.tabular(
-                                  AppTypography.caption,
-                                ),
+                                'Dipublikasikan oleh ${cleanDisplayText(item.penulisNama)}',
+                                style: AppTypography.caption,
                               ),
                             ],
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(item.judul, style: AppTypography.pageTitle),
-                          if (item.penulisNama != null &&
-                              item.penulisNama!.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Dipublikasikan oleh ${item.penulisNama}',
-                              style: AppTypography.caption,
-                            ),
-                          ],
-                          if (item.tanggalKegiatan != null &&
-                              item.tanggalKegiatan!.isNotEmpty) ...<Widget>[
-                            const SizedBox(height: AppSpacing.md),
-                            Container(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              decoration: BoxDecoration(
-                                color: AppColors.infoBg,
-                                borderRadius: AppRadii.smRadius,
-                                border: Border.all(
-                                  color: AppColors.infoText
-                                      .withValues(alpha: 0.2),
-                                ),
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  const Icon(
-                                    LucideIcons.calendar,
-                                    size: 16,
-                                    color: AppColors.infoText,
+                            if (item.tanggalKegiatan != null &&
+                                item.tanggalKegiatan!.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: AppSpacing.md),
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: AppColors.infoBg,
+                                  borderRadius: AppRadii.smRadius,
+                                  border: Border.all(
+                                    color: AppColors.infoText
+                                        .withValues(alpha: 0.2),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Expanded(
-                                    child: Text(
-                                      'Tanggal Kegiatan: ${AppFormatters.longDate(item.tanggalKegiatan)}',
-                                      style: AppTypography.tabular(
-                                        AppTypography.label.copyWith(
-                                          color: AppColors.infoText,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    const Icon(
+                                      LucideIcons.calendar,
+                                      size: 16,
+                                      color: AppColors.infoText,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        'Tanggal Kegiatan: ${AppFormatters.longDate(item.tanggalKegiatan)}',
+                                        style: AppTypography.tabular(
+                                          AppTypography.label.copyWith(
+                                            color: AppColors.infoText,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
+                            ],
+                            const SizedBox(height: AppSpacing.lg),
+                            const Divider(),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              cleanDisplayText(item.konten).isNotEmpty
+                                  ? cleanDisplayText(item.konten)
+                                  : cleanDisplayText(item.ringkasan ?? '-'),
+                              style: AppTypography.body.copyWith(height: 1.65),
                             ),
                           ],
-                          const SizedBox(height: AppSpacing.lg),
-                          const Divider(),
-                          const SizedBox(height: AppSpacing.lg),
-                          Text(
-                            item.konten.trim().isNotEmpty
-                                ? item.konten.trim()
-                                : (item.ringkasan ?? '-'),
-                            style: AppTypography.body.copyWith(height: 1.65),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                  ],
+                    ],
+                  ),
                 ),
     );
   }

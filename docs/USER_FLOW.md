@@ -96,7 +96,7 @@ Dokumen ini memetakan alur kerja utama lintas Web Portal Admin dan Aplikasi Mobi
 
 ## 4. Alur Aktivasi Akun & Adaptive Dual-Shell Mobile
 
-1. Warga melakukan registrasi di mobile (`POST /api/v1/auth/register`) -> NIK dicocokkan terhadap `penduduk` -> akun dibuat dengan `status_akun = menunggu`.
+1. Warga melakukan registrasi di mobile (`POST /api/v1/auth/register`) -> NIK dicocokkan terhadap `masyarakat` -> akun dibuat dengan `status_akun = menunggu`.
 2. Staf Desa memeriksa pendaftaran di Web Portal -> mengaktifkan akun (`menunggu` -> `aktif`) -> sistem membuat notifikasi dan audit log.
 3. Pengguna login di aplikasi Flutter (`POST /api/v1/auth/login`):
    - Jika `role == masyarakat` -> diarahkan ke **Shell Masyarakat** (Beranda, Surat, Pengaduan, Info/APBDes, Profil).

@@ -96,7 +96,7 @@ class SuratApiController extends Controller
 
         $surat->load([
             'jenisSurat',
-            'penduduk',
+            'masyarakat',
             'verifikator',
             'penyetuju',
             'lampiran',

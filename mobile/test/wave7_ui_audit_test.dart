@@ -8,11 +8,15 @@ import 'package:sid_tanjung_baru/core/services/file_download_service.dart';
 import 'package:sid_tanjung_baru/core/services/notification_service.dart';
 import 'package:sid_tanjung_baru/core/theme/app_colors.dart';
 import 'package:sid_tanjung_baru/core/theme/app_theme.dart';
+import 'package:sid_tanjung_baru/core/utils/formatters.dart';
 import 'package:sid_tanjung_baru/core/widgets/app_states.dart';
 import 'package:sid_tanjung_baru/features/auth/models/user_model.dart';
 import 'package:sid_tanjung_baru/features/auth/providers/auth_provider.dart';
+import 'package:sid_tanjung_baru/features/citizen/models/village_models.dart';
 import 'package:sid_tanjung_baru/features/citizen/screens/citizen_home_tab.dart';
+import 'package:sid_tanjung_baru/features/citizen/screens/citizen_services_tab.dart';
 import 'package:sid_tanjung_baru/features/citizen/screens/pengaduan_detail_screen.dart';
+import 'package:sid_tanjung_baru/features/citizen/screens/profil_desa_screen.dart';
 import 'package:sid_tanjung_baru/features/citizen/screens/surat_detail_screen.dart';
 import 'package:sid_tanjung_baru/features/citizen/services/village_api_service.dart';
 import 'package:sid_tanjung_baru/features/notifications/screens/notifications_screen.dart';
@@ -241,6 +245,24 @@ class _StubWave7ApiClient extends ApiClient {
             'catatan_disposisi': 'Mohon koordinasi gotong royong pembersihan.',
             'pelapor': <String, dynamic>{'id': 6, 'nama': 'Budi Santoso [DATA SIMULASI]'},
             'updated_at': '2026-12-10T09:15:00+07:00',
+          },
+        ],
+      );
+    }
+
+    if (path == '/jenis-surat') {
+      return const ApiEnvelope(
+        success: true,
+        message: 'OK',
+        data: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 1,
+            'kode': 'SKD',
+            'nama': 'Surat Keterangan Domisili',
+            'deskripsi': 'Keterangan tempat tinggal resmi warga Desa Tanjung Baru.',
+            'estimasi_hari': 2,
+            'syarat_lampiran': <String>['Foto KTP', 'Foto KK'],
+            'is_active': true,
           },
         ],
       );
@@ -546,6 +568,91 @@ void main() {
 
         expect(find.byType(AppErrorState), findsNothing);
         expect(find.text('ADU-2026-0005'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ProfilDesaScreen & CitizenServicesTab render cleanly at 360x640 @ 1.2x scale with cleanDisplayText',
+      (WidgetTester tester) async {
+        expect(
+          cleanDisplayText('Budi Santoso [DATA SIMULASI]'),
+          'Budi Santoso',
+        );
+        expect(
+          cleanDisplayText('[DATA SIMULASI] Berita Desa'),
+          'Berita Desa',
+        );
+
+        setCompactViewport(tester);
+        final ServerConfigService cfg = ServerConfigService();
+        await cfg.init();
+        final _StubWave7ApiClient api = _StubWave7ApiClient(serverConfig: cfg);
+
+        const ProfilDesaModel sampleProfil = ProfilDesaModel(
+          id: 1,
+          namaDesa: 'Desa Tanjung Baru [DATA SIMULASI]',
+          kecamatan: 'Bahar Selatan',
+          kabupaten: 'Muaro Jambi',
+          provinsi: 'Jambi',
+          kodePos: '36365',
+          namaKepalaDesa: 'H. Hendra Wijaya [DATA SIMULASI]',
+          jamPelayanan: 'Senin - Jumat 08.00 - 15.00 WIB',
+          alamatKantor: 'Jl. Poros Desa Tanjung Baru No. 1',
+          visi: '[DATA SIMULASI] Mewujudkan Desa Tanjung Baru yang Maju dan Transparan.',
+          misi: '1. Meningkatkan pelayanan publik.\n2. Memperkuat transparansi APBDes.\n3. Mengembangkan ekonomi warga.',
+          batasWilayah: <String, String>{
+            'utara': 'Desa Bukit Jaya',
+            'timur': 'Desa Adipura Kencana',
+            'selatan': 'Desa Tri Jaya',
+            'barat': 'Desa Mekar Jaya',
+          },
+        );
+
+        await tester.pumpWidget(
+          await _wrapCompactScaled(
+            child: const ProfilDesaScreen(initialData: sampleProfil),
+            apiClient: api,
+            serverConfig: cfg,
+            user: citizenUser,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Desa Tanjung Baru'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('01'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('01'), findsOneWidget);
+        expect(find.text('02'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('UTARA'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('UTARA'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(
+          await _wrapCompactScaled(
+            child: Scaffold(
+              body: CitizenServicesTab(onSubmittedActivity: () {}),
+            ),
+            apiClient: api,
+            serverConfig: cfg,
+            user: citizenUser,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pengaduan Masyarakat'), findsOneWidget);
+        expect(find.text('Buat Aduan'), findsOneWidget);
+        expect(find.text('SKD'), findsOneWidget);
+        expect(find.text('2 berkas syarat'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

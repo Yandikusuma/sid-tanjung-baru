@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\PendudukRequest;
-use App\Models\Penduduk;
+use App\Models\Masyarakat;
 use App\Models\User;
 use App\Services\PendudukService;
 use DomainException;
@@ -28,7 +28,7 @@ class PendudukController extends Controller
         $dusun = trim((string) $request->query('dusun', ''));
 
         $kpi = [
-            'total_penduduk' => Penduduk::count(),
+            'total_penduduk' => Masyarakat::count(),
             'warga_aktif' => User::where('role', User::ROLE_MASYARAKAT)
                 ->where('status_akun', User::STATUS_AKTIF)
                 ->count(),
@@ -37,14 +37,14 @@ class PendudukController extends Controller
                 ->count(),
         ];
 
-        $dusunList = Penduduk::query()
+        $dusunList = Masyarakat::query()
             ->select('dusun')
             ->distinct()
             ->orderBy('dusun')
             ->pluck('dusun')
             ->all();
 
-        $pendudukQuery = Penduduk::with('user')
+        $pendudukQuery = Masyarakat::with('user')
             ->withCount('pengajuanSurat')
             ->orderBy('nama_lengkap');
 
@@ -62,7 +62,7 @@ class PendudukController extends Controller
 
         $pendudukList = $pendudukQuery->paginate(10, ['*'], 'page_penduduk')->withQueryString();
 
-        $akunQuery = User::with('penduduk')
+        $akunQuery = User::with('masyarakat')
             ->where('role', User::ROLE_MASYARAKAT)
             ->orderByRaw("CASE WHEN status_akun = 'menunggu' THEN 0 WHEN status_akun = 'aktif' THEN 1 ELSE 2 END")
             ->latest('created_at');
@@ -83,7 +83,7 @@ class PendudukController extends Controller
             ->unique()
             ->values();
 
-        $matchedPendudukByNik = Penduduk::whereIn('nik', $niksToCheck)
+        $matchedPendudukByNik = Masyarakat::whereIn('nik', $niksToCheck)
             ->get()
             ->keyBy('nik');
 
@@ -103,7 +103,7 @@ class PendudukController extends Controller
     public function create(): View
     {
         return view('admin.penduduk.form', [
-            'penduduk' => new Penduduk(['status_penduduk' => 'aktif', 'agama' => 'Islam']),
+            'penduduk' => new Masyarakat(['status_penduduk' => 'aktif', 'agama' => 'Islam']),
             'isEdit' => false,
         ]);
     }
@@ -121,7 +121,7 @@ class PendudukController extends Controller
             ->with('toast_success', 'Data penduduk baru berhasil ditambahkan.');
     }
 
-    public function edit(Penduduk $penduduk): View
+    public function edit(Masyarakat $penduduk): View
     {
         return view('admin.penduduk.form', [
             'penduduk' => $penduduk,
@@ -129,10 +129,10 @@ class PendudukController extends Controller
         ]);
     }
 
-    public function update(PendudukRequest $request, Penduduk $penduduk): RedirectResponse
+    public function update(PendudukRequest $request, Masyarakat $penduduk): RedirectResponse
     {
         $this->pendudukService->update(
-            penduduk: $penduduk,
+            masyarakat: $penduduk,
             data: $request->validated(),
             actor: $request->user(),
             ip: $request->ip(),
@@ -143,7 +143,7 @@ class PendudukController extends Controller
             ->with('toast_success', 'Data penduduk berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Penduduk $penduduk): RedirectResponse
+    public function destroy(Request $request, Masyarakat $penduduk): RedirectResponse
     {
         try {
             $this->pendudukService->delete($penduduk, $request->user(), $request->ip());
@@ -161,8 +161,10 @@ class PendudukController extends Controller
     public function activateAccount(Request $request, User $user): RedirectResponse
     {
         try {
-            $pendudukId = $request->filled('penduduk_id') ? (int) $request->input('penduduk_id') : null;
-            $this->pendudukService->activateCitizenAccount($user, $request->user(), $request->ip(), $pendudukId);
+            $masyarakatId = $request->filled('masyarakat_id')
+                ? (int) $request->input('masyarakat_id')
+                : ($request->filled('penduduk_id') ? (int) $request->input('penduduk_id') : null);
+            $this->pendudukService->activateCitizenAccount($user, $request->user(), $request->ip(), $masyarakatId);
         } catch (DomainException $e) {
             return redirect()
                 ->route('admin.penduduk.index', ['tab' => 'verifikasi'])

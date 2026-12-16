@@ -159,7 +159,7 @@ class QrVerificationService
 
         $upperNoHyphen = strtoupper(str_replace(['-', ' '], '', $withoutPrefix));
 
-        return PengajuanSurat::with(['jenisSurat', 'penduduk', 'user', 'verifikator', 'penyetuju'])
+        return PengajuanSurat::with(['jenisSurat', 'masyarakat', 'user', 'verifikator', 'penyetuju'])
             ->where('status', PengajuanSurat::STATUS_DISETUJUI)
             ->where(function ($query) use ($withoutPrefix, $upperNoHyphen): void {
                 $query->where('qr_token', $withoutPrefix)
@@ -195,8 +195,8 @@ class QrVerificationService
         }
 
         $profil = ProfilDesa::first();
-        $namaAsli = $surat->penduduk?->nama_lengkap ?? $surat->user?->nama;
-        $nikAsli = $surat->penduduk?->nik ?? $surat->user?->nik;
+        $namaAsli = $surat->masyarakat?->nama_lengkap ?? $surat->user?->nama;
+        $nikAsli = $surat->masyarakat?->nik ?? $surat->user?->nik;
 
         return [
             'valid' => true,

@@ -19,7 +19,7 @@ class PengajuanSurat extends Model
     protected $fillable = [
         'kode_pengajuan',
         'user_id',
-        'penduduk_id',
+        'masyarakat_id',
         'jenis_surat_id',
         'keperluan',
         'data_isian',
@@ -49,9 +49,14 @@ class PengajuanSurat extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function masyarakat(): BelongsTo
+    {
+        return $this->belongsTo(Masyarakat::class, 'masyarakat_id');
+    }
+
     public function penduduk(): BelongsTo
     {
-        return $this->belongsTo(Penduduk::class, 'penduduk_id');
+        return $this->masyarakat();
     }
 
     public function jenisSurat(): BelongsTo

@@ -114,7 +114,7 @@ class Wave7EndToEndAndSecurityTest extends TestCase
 
         $citizen->refresh();
         $this->assertSame(User::STATUS_AKTIF, $citizen->status_akun);
-        $this->assertNotNull($citizen->penduduk_id);
+        $this->assertNotNull($citizen->masyarakat_id);
 
         // Citizen kini berhasil login mobile menggunakan 16 digit NIK dan menerima token Sanctum
         $loginResponse = $this->resetClientContext()

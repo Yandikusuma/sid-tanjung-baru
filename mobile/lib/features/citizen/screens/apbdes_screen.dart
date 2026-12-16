@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_motion.dart';
 import '../../../core/widgets/app_states.dart';
 import '../../../core/widgets/app_status_badge.dart';
 import '../../auth/widgets/server_settings_sheet.dart';
@@ -88,10 +89,14 @@ class _ApbdesScreenState extends State<ApbdesScreen> {
           icon: const Icon(LucideIcons.arrowLeft, size: 20),
         ),
       ),
-      body: RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: () => _load(tahun: _selectedYear),
-        child: _buildBody(),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () => _load(tahun: _selectedYear),
+          child: _buildBody(),
+        ),
       ),
     );
   }
@@ -171,7 +176,12 @@ class _ApbdesScreenState extends State<ApbdesScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: <Widget>[
         // Pemilih Tahun Anggaran
         AppCard(
@@ -313,16 +323,10 @@ class _ApbdesScreenState extends State<ApbdesScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                ClipRRect(
-                  borderRadius: AppRadii.smRadius,
-                  child: LinearProgressIndicator(
-                    value: ratio,
-                    minHeight: 10,
-                    backgroundColor: AppColors.mutedSurface,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.fresh,
-                    ),
-                  ),
+                AnimatedProgressBar(
+                  value: ratio,
+                  height: 10,
+                  color: AppColors.fresh,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
@@ -399,16 +403,10 @@ class _ApbdesScreenState extends State<ApbdesScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: AppRadii.smRadius,
-                            child: LinearProgressIndicator(
-                              value: bRatio,
-                              minHeight: 6,
-                              backgroundColor: AppColors.mutedSurface,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                AppColors.fresh,
-                              ),
-                            ),
+                          AnimatedProgressBar(
+                            value: bRatio,
+                            height: 6,
+                            color: AppColors.fresh,
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -433,7 +431,10 @@ class _ApbdesScreenState extends State<ApbdesScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(item.uraian, style: AppTypography.label),
+                              Text(
+                                cleanDisplayText(item.uraian),
+                                style: AppTypography.label,
+                              ),
                               if (item.sumberDana != null &&
                                   item.sumberDana!.isNotEmpty) ...<Widget>[
                                 const SizedBox(height: 2),

@@ -7,7 +7,7 @@ use App\Models\InformasiPublik;
 use App\Models\JenisSurat;
 use App\Models\LogAktivitas;
 use App\Models\Notifikasi;
-use App\Models\Penduduk;
+use App\Models\Masyarakat;
 use App\Models\Pengaduan;
 use App\Models\PengajuanSurat;
 use App\Models\ProfilDesa;
@@ -24,7 +24,7 @@ class DatabaseFoundationTest extends TestCase
     use RefreshDatabase;
 
     private const EXPECTED_TABLES = [
-        'penduduk',
+        'masyarakat',
         'users',
         'jenis_surat',
         'pengajuan_surat',
@@ -56,7 +56,7 @@ class DatabaseFoundationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $firstCounts = [
-            'penduduk' => Penduduk::count(),
+            'masyarakat' => Masyarakat::count(),
             'users' => User::count(),
             'jenis_surat' => JenisSurat::count(),
             'pengajuan_surat' => PengajuanSurat::count(),
@@ -86,7 +86,7 @@ class DatabaseFoundationTest extends TestCase
             );
         }
 
-        $this->assertSame($firstCounts['penduduk'], Penduduk::count());
+        $this->assertSame($firstCounts['masyarakat'], Masyarakat::count());
         $this->assertSame($firstCounts['users'], User::count());
         $this->assertSame($firstCounts['jenis_surat'], JenisSurat::count());
         $this->assertSame($firstCounts['pengajuan_surat'], PengajuanSurat::count());
@@ -104,12 +104,12 @@ class DatabaseFoundationTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $surat = PengajuanSurat::with(['user.penduduk', 'penduduk', 'jenisSurat', 'verifikator', 'penyetuju', 'riwayatStatus.aktor'])
+        $surat = PengajuanSurat::with(['user.masyarakat', 'masyarakat', 'jenisSurat', 'verifikator', 'penyetuju', 'riwayatStatus.aktor'])
             ->where('kode_pengajuan', 'REQ-2026-0001')
             ->firstOrFail();
 
         $this->assertSame('SKD', $surat->jenisSurat->kode);
-        $this->assertSame('1505000000000003', $surat->penduduk->nik);
+        $this->assertSame('1505000000000003', $surat->masyarakat->nik);
         $this->assertSame(User::ROLE_STAF_DESA, $surat->verifikator->role);
         $this->assertSame(User::ROLE_KEPALA_DESA, $surat->penyetuju->role);
         $this->assertSame('TB26A1', $surat->kode_cetak);

@@ -105,7 +105,7 @@ class Wave5ApiTest extends TestCase
         $dewi = User::where('email', 'dewi@tanjungbaru.test')->firstOrFail();
         $this->assertSame(User::ROLE_MASYARAKAT, $dewi->role);
         $this->assertSame(User::STATUS_MENUNGGU, $dewi->status_akun);
-        $this->assertNotNull($dewi->penduduk_id);
+        $this->assertNotNull($dewi->masyarakat_id);
 
         $this->assertDatabaseHas('notifikasi', [
             'user_id' => $this->staf->id,

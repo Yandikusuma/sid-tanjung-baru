@@ -211,7 +211,7 @@
 @endif
 
 @php
-    $penduduk = $surat->penduduk;
+    $penduduk = $surat->masyarakat;
     $namaDesa = strtoupper($profil?->nama_desa ?? 'DESA TANJUNG BARU');
     $kecamatan = strtoupper($profil?->kecamatan ?? 'BAHAR SELATAN');
     $kabupaten = strtoupper($profil?->kabupaten ?? 'MUARO JAMBI');

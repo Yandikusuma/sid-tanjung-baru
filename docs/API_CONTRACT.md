@@ -62,10 +62,10 @@ Seluruh komunikasi Aplikasi Mobile Flutter dan verifikasi publik terhadap backen
 
 | Method | Endpoint | Akses | Deskripsi & Payload Ringkas |
 |---|---|---|---|
-| `POST` | `/api/v1/auth/register` | Publik (`api-auth` 5/min) | Registrasi warga (`nik` 16 digit, `nama`, `email`, `no_hp`, `password`, `password_confirmation`). Membuat `role = masyarakat`, `status_akun = menunggu`, auto-link `penduduk_id` bila NIK cocok, dan menotifikasi `staf_desa`. |
-| `POST` | `/api/v1/auth/login` | Publik (`api-auth` 5/min) | Login dengan `identifier` (email atau NIK 16 digit; mendukung alias `email`/`login`), `password`, `device_name`. Menolak `staf_desa`/`kepala_desa` (`403`) dan akun `menunggu`/`nonaktif` (`403`). Mengembalikan `token`, `token_type`, dan `user` (termasuk `penduduk`). |
+| `POST` | `/api/v1/auth/register` | Publik (`api-auth` 5/min) | Registrasi warga (`nik` 16 digit, `nama`, `email`, `no_hp`, `password`, `password_confirmation`). Membuat `role = masyarakat`, `status_akun = menunggu`, auto-link `masyarakat_id` bila NIK cocok, dan menotifikasi `staf_desa`. |
+| `POST` | `/api/v1/auth/login` | Publik (`api-auth` 5/min) | Login dengan `identifier` (email atau NIK 16 digit; mendukung alias `email`/`login`), `password`, `device_name`. Menolak `staf_desa`/`kepala_desa` (`403`) dan akun `menunggu`/`nonaktif` (`403`). Mengembalikan `token`, `token_type`, dan `user` (termasuk `masyarakat`). |
 | `POST` | `/api/v1/auth/logout` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mencabut token Sanctum aktif saat ini dan mencatat audit log. |
-| `GET` | `/api/v1/auth/me` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengembalikan objek `user` (beserta ringkasan `penduduk`) dan `unread_notifications_count`. |
+| `GET` | `/api/v1/auth/me` | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengembalikan objek `user` (beserta ringkasan `masyarakat`) dan `unread_notifications_count`. |
 | `PUT` | `/api/v1/auth/profile` *(alias `/api/v1/profile`)* | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Memperbarui `nama` dan `no_hp` pengguna aktif (tidak menerima `role`/`status_akun`). |
 | `PUT` | `/api/v1/auth/password` *(alias `/api/v1/password`)* | `auth:sanctum` (`masyarakat`, `rt_kadus`) | Mengubah kata sandi (`current_password`, `password`, `password_confirmation`). |
 

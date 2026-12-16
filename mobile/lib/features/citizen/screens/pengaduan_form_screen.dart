@@ -52,10 +52,10 @@ class _PengaduanFormScreenState extends State<PengaduanFormScreen> {
   void initState() {
     super.initState();
     final UserModel? user = context.read<AuthProvider>().currentUser;
-    if (user?.penduduk?.rt != null && user!.penduduk!.rt!.isNotEmpty) {
-      _rtController.text = user.penduduk!.rt!;
+    if (user?.masyarakat?.rt != null && user!.masyarakat!.rt!.isNotEmpty) {
+      _rtController.text = user.masyarakat!.rt!;
     }
-    final String? dusun = user?.penduduk?.dusun ?? user?.wilayahDusun;
+    final String? dusun = user?.masyarakat?.dusun ?? user?.wilayahDusun;
     if (dusun != null && dusun.isNotEmpty) {
       _dusunController.text = dusun;
     }
@@ -142,8 +142,15 @@ class _PengaduanFormScreenState extends State<PengaduanFormScreen> {
         ),
       ),
       body: SafeArea(
+        top: false,
+        bottom: true,
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
           children: <Widget>[
             if (_generalError != null) ...<Widget>[
               AppErrorState(

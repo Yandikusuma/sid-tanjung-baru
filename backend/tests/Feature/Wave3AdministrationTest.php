@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\JenisSurat;
 use App\Models\LampiranSurat;
-use App\Models\Penduduk;
+use App\Models\Masyarakat;
 use App\Models\PengajuanSurat;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -64,11 +64,11 @@ class Wave3AdministrationTest extends TestCase
             ->assertRedirect(route('admin.penduduk.index'))
             ->assertSessionHas('toast_success');
 
-        $created = Penduduk::where('nik', '1505000000000099')->firstOrFail();
+        $created = Masyarakat::where('nik', '1505000000000099')->firstOrFail();
         $this->assertDatabaseHas('log_aktivitas', [
             'user_id' => $this->staf->id,
             'aksi' => 'penduduk.ditambahkan',
-            'entitas' => 'penduduk',
+            'entitas' => 'masyarakat',
             'entitas_id' => $created->id,
         ]);
 
@@ -84,23 +84,23 @@ class Wave3AdministrationTest extends TestCase
         $this->assertSame('Wiraswasta', $created->fresh()->pekerjaan);
 
         // Deletion blocked if linked to pengajuan_surat
-        $linkedPenduduk = Penduduk::where('nik', '1505000000000003')->firstOrFail();
+        $linkedPenduduk = Masyarakat::where('nik', '1505000000000003')->firstOrFail();
         $this->actingAs($this->staf)->delete('/admin/penduduk/'.$linkedPenduduk->id)
             ->assertRedirect(route('admin.penduduk.index'))
             ->assertSessionHas('toast_error');
-        $this->assertDatabaseHas('penduduk', ['id' => $linkedPenduduk->id]);
+        $this->assertDatabaseHas('masyarakat', ['id' => $linkedPenduduk->id]);
 
         // Deletion succeeds when unlinked
         $this->actingAs($this->staf)->delete('/admin/penduduk/'.$created->id)
             ->assertRedirect(route('admin.penduduk.index'))
             ->assertSessionHas('toast_success');
-        $this->assertDatabaseMissing('penduduk', ['id' => $created->id]);
+        $this->assertDatabaseMissing('masyarakat', ['id' => $created->id]);
     }
 
     public function test_staf_can_activate_and_deactivate_citizen_account_with_notification_and_audit(): void
     {
         $pendingCitizen = User::where('email', 'wargabaru@tanjungbaru.test')->firstOrFail();
-        $pendingCitizen->update(['penduduk_id' => null]);
+        $pendingCitizen->update(['masyarakat_id' => null]);
 
         // Kades forbidden from activating accounts
         $this->actingAs($this->kades)
@@ -115,8 +115,8 @@ class Wave3AdministrationTest extends TestCase
 
         $pendingCitizen->refresh();
         $this->assertSame(User::STATUS_AKTIF, $pendingCitizen->status_akun);
-        $this->assertNotNull($pendingCitizen->penduduk_id);
-        $this->assertSame('1505000000000005', $pendingCitizen->penduduk->nik);
+        $this->assertNotNull($pendingCitizen->masyarakat_id);
+        $this->assertSame('1505000000000005', $pendingCitizen->masyarakat->nik);
 
         $this->assertDatabaseHas('notifikasi', [
             'user_id' => $pendingCitizen->id,
@@ -180,13 +180,13 @@ class Wave3AdministrationTest extends TestCase
         Storage::fake('local');
 
         $skd = JenisSurat::where('kode', 'SKD')->firstOrFail();
-        $penduduk = Penduduk::where('nik', '1505000000000003')->firstOrFail();
+        $masyarakat = Masyarakat::where('nik', '1505000000000003')->firstOrFail();
 
         // Create two fresh menunggu_verifikasi letters for testing both branches
         $suratPerbaikan = PengajuanSurat::create([
             'kode_pengajuan' => 'REQ-2026-9001',
             'user_id' => $this->warga1->id,
-            'penduduk_id' => $penduduk->id,
+            'masyarakat_id' => $masyarakat->id,
             'jenis_surat_id' => $skd->id,
             'keperluan' => '[DATA SIMULASI] Uji pengembalian perbaikan berkas',
             'data_isian' => ['alamat_domisili' => 'Dusun I RT 001'],
@@ -196,7 +196,7 @@ class Wave3AdministrationTest extends TestCase
         $suratDisetujui = PengajuanSurat::create([
             'kode_pengajuan' => 'REQ-2026-9002',
             'user_id' => $this->warga1->id,
-            'penduduk_id' => $penduduk->id,
+            'masyarakat_id' => $masyarakat->id,
             'jenis_surat_id' => $skd->id,
             'keperluan' => '[DATA SIMULASI] Uji persetujuan hingga terbit PDF resmi',
             'data_isian' => ['alamat_domisili' => 'Dusun I RT 001', 'lama_tinggal' => '6 Tahun'],
@@ -206,7 +206,7 @@ class Wave3AdministrationTest extends TestCase
         $suratDitolak = PengajuanSurat::create([
             'kode_pengajuan' => 'REQ-2026-9003',
             'user_id' => $this->warga1->id,
-            'penduduk_id' => $penduduk->id,
+            'masyarakat_id' => $masyarakat->id,
             'jenis_surat_id' => $skd->id,
             'keperluan' => '[DATA SIMULASI] Uji penolakan Kepala Desa',
             'data_isian' => ['alamat_domisili' => 'Dusun I RT 001'],

@@ -259,10 +259,14 @@ class _SuratDetailScreenState extends State<SuratDetailScreen> {
           icon: const Icon(LucideIcons.arrowLeft, size: 20),
         ),
       ),
-      body: RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: _load,
-        child: _buildBody(),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _load,
+          child: _buildBody(),
+        ),
       ),
     );
   }
@@ -309,7 +313,12 @@ class _SuratDetailScreenState extends State<SuratDetailScreen> {
     final PengajuanSuratModel s = _surat!;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: <Widget>[
         // Kartu Ringkasan Status Surat
         AppCard(

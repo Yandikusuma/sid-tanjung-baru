@@ -148,6 +148,7 @@ Dokumen ini melacak progres implementasi **SID Tanjung Baru** dari Wave 0 hingga
 - **Penyelarasan Mobile (`mobile/`)**: memperbarui `UserModel` (`MasyarakatSummaryModel`, `masyarakat_id`, `masyarakat`), `PengajuanSuratModel` (`masyarakat_id`, `masyarakatNama`, `masyarakatNik`), `CitizenHomeTab`, dan `PengaduanFormScreen`.
 - **Sinkronisasi Dokumentasi (`docs/`)**: menyelaraskan `DATABASE.md`, `API_CONTRACT.md`, `TESTING.md`, `PANDUAN_SIDANG.md`, `REQUIREMENTS.md`, `USER_FLOW.md`, dan `PROGRESS.md`.
 - **Verifikasi**: `php artisan migrate` (MySQL `sid_tanjung_baru`, Batch 5 Ran), `php .\vendor\bin\phpunit --testdox` **42/42 tests PASS (911 assertions)**, `npm run build` **0 error (`1.05s`)**, `flutter analyze` **0 issues**, dan `flutter test` **20/20 PASS**.
+- **Sinkronisasi Branch `develop` & Penambahan Uji `/admin/penduduk` (2026-12-16)**: menyelaraskan `develop` (sebelumnya tertinggal di `62eb651` sebelum refactor `masyarakat`, sehingga memicu `SQLSTATE[42S02]` pada `Penduduk::count()` terhadap MySQL `sid_tanjung_baru`) melalui fast-forward ke `main` (`0217724`), mengganti sisa eager-load `'penduduk'` → `'masyarakat'` di `SuratService.php:654`, menambahkan uji fitur pencarian/filter/paginasi & validasi form `/admin/penduduk` pada `Wave3AdministrationTest`, membersihkan cache (`optimize:clear`), memverifikasi `Penduduk::count() === Masyarakat::count() === 6` pada MySQL `sid_tanjung_baru`, dan memverifikasi **43/43 tests PASS (956 assertions)**.
 
 ---
 

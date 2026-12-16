@@ -651,7 +651,7 @@ class SuratService
             $surat->file_pdf_path = $relativePath;
             $surat->save();
 
-            $surat->load(['jenisSurat', 'penduduk', 'user', 'penyetuju']);
+            $surat->load(['jenisSurat', 'masyarakat', 'user', 'penyetuju']);
             $pdfBinary = $this->generateOfficialPdfBinary($surat, false);
             Storage::disk('local')->put($relativePath, $pdfBinary);
         }

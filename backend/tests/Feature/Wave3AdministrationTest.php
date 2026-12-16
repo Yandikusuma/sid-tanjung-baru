@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\JenisSurat;
 use App\Models\LampiranSurat;
 use App\Models\Masyarakat;
+use App\Models\Penduduk;
 use App\Models\PengajuanSurat;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -95,6 +96,154 @@ class Wave3AdministrationTest extends TestCase
             ->assertRedirect(route('admin.penduduk.index'))
             ->assertSessionHas('toast_success');
         $this->assertDatabaseMissing('masyarakat', ['id' => $created->id]);
+    }
+
+    public function test_staf_can_browse_search_filter_paginate_and_validate_data_penduduk_page(): void
+    {
+        // Compatibility alias Penduduk must point to masyarakat table identically
+        $this->assertSame(Masyarakat::count(), Penduduk::count());
+
+        // Seed additional synthetic rows so pagination (> 10 rows) and dusun filtering are exercised
+        for ($i = 1; $i <= 8; $i++) {
+            $suffix = str_pad((string) (20 + $i), 2, '0', STR_PAD_LEFT);
+            Masyarakat::create([
+                'nik' => '15050000000000'.$suffix,
+                'no_kk' => '15058800000000'.$suffix,
+                'nama_lengkap' => sprintf('Zaki Uji Paginasi %02d [DATA SIMULASI]', $i),
+                'jenis_kelamin' => $i % 2 === 0 ? 'P' : 'L',
+                'tempat_lahir' => 'Muaro Jambi',
+                'tanggal_lahir' => '1992-05-10',
+                'agama' => 'Islam',
+                'status_perkawinan' => 'Kawin',
+                'pekerjaan' => 'Petani',
+                'pendidikan' => 'SMA/Sederajat',
+                'alamat' => '[DATA SIMULASI] Jl. Sawit Indah No. '.$i,
+                'rt' => '005',
+                'rw' => '002',
+                'dusun' => $i <= 3 ? 'Dusun III' : 'Dusun II',
+                'status_penduduk' => 'aktif',
+            ]);
+        }
+
+        $this->assertSame(14, Masyarakat::count());
+        $this->assertSame(14, Penduduk::count());
+
+        // 1. Default index page renders KPI and table cleanly
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk')
+            ->assertOk()
+            ->assertSee('Data Penduduk')
+            ->assertSee('Total Penduduk');
+
+        // 2. Search query matches by nama_lengkap and excludes unrelated records
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk?tab=penduduk&q='.urlencode('Zaki Uji Paginasi 01'))
+            ->assertOk()
+            ->assertSee('Zaki Uji Paginasi 01 [DATA SIMULASI]')
+            ->assertSee('1505000000000021')
+            ->assertDontSee('Zaki Uji Paginasi 08 [DATA SIMULASI]');
+
+        // 3. Filter by dusun returns matching residents only
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk?tab=penduduk&dusun='.urlencode('Dusun III'))
+            ->assertOk()
+            ->assertSee('Zaki Uji Paginasi 01 [DATA SIMULASI]')
+            ->assertSee('Zaki Uji Paginasi 03 [DATA SIMULASI]')
+            ->assertDontSee('Zaki Uji Paginasi 08 [DATA SIMULASI]');
+
+        // 4. Pagination page 2 renders remaining records cleanly
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk?tab=penduduk&page_penduduk=2')
+            ->assertOk()
+            ->assertSee('Zaki Uji Paginasi 08 [DATA SIMULASI]');
+
+        // 5. Verification tab search works cleanly against users + masyarakat lookup
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk?tab=verifikasi&q=wargabaru')
+            ->assertOk()
+            ->assertSee('wargabaru@tanjungbaru.test');
+
+        // 6. Create form renders and rejects invalid & duplicate payloads against table `masyarakat`
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk/tambah')
+            ->assertOk()
+            ->assertSee('Formulir Data Penduduk Baru');
+
+        $this->actingAs($this->staf)
+            ->from('/admin/penduduk/tambah')
+            ->post('/admin/penduduk', [
+                'nik' => '12345',
+                'no_kk' => 'abc',
+                'nama_lengkap' => 'AB',
+                'jenis_kelamin' => 'X',
+                'status_penduduk' => 'invalid',
+            ])
+            ->assertRedirect('/admin/penduduk/tambah')
+            ->assertSessionHasErrors([
+                'nik',
+                'no_kk',
+                'nama_lengkap',
+                'jenis_kelamin',
+                'tempat_lahir',
+                'tanggal_lahir',
+                'agama',
+                'status_perkawinan',
+                'alamat',
+                'rt',
+                'dusun',
+                'status_penduduk',
+            ]);
+
+        // Duplicate NIK validation checks `masyarakat` table cleanly
+        $existing = Masyarakat::where('nik', '1505000000000003')->firstOrFail();
+        $this->actingAs($this->staf)
+            ->from('/admin/penduduk/tambah')
+            ->post('/admin/penduduk', [
+                'nik' => $existing->nik,
+                'no_kk' => '1505990000000088',
+                'nama_lengkap' => 'Duplikat NIK Uji [DATA SIMULASI]',
+                'jenis_kelamin' => 'L',
+                'tempat_lahir' => 'Muaro Jambi',
+                'tanggal_lahir' => '1991-01-01',
+                'agama' => 'Islam',
+                'status_perkawinan' => 'Kawin',
+                'alamat' => '[DATA SIMULASI] Jl. Uji Duplikat',
+                'rt' => '001',
+                'rw' => '001',
+                'dusun' => 'Dusun I',
+                'status_penduduk' => 'aktif',
+            ])
+            ->assertRedirect('/admin/penduduk/tambah')
+            ->assertSessionHasErrors('nik');
+
+        // Edit form renders & updating existing record with its own NIK passes Rule::unique()->ignore()
+        $this->actingAs($this->staf)
+            ->get('/admin/penduduk/'.$existing->id.'/ubah')
+            ->assertOk()
+            ->assertSee($existing->nik);
+
+        $this->actingAs($this->staf)
+            ->put('/admin/penduduk/'.$existing->id, [
+                'nik' => $existing->nik,
+                'no_kk' => $existing->no_kk,
+                'nama_lengkap' => $existing->nama_lengkap,
+                'jenis_kelamin' => $existing->jenis_kelamin,
+                'tempat_lahir' => $existing->tempat_lahir,
+                'tanggal_lahir' => $existing->tanggal_lahir->format('Y-m-d'),
+                'agama' => $existing->agama,
+                'status_perkawinan' => $existing->status_perkawinan,
+                'pekerjaan' => 'Petani Sawit Mandiri',
+                'pendidikan' => $existing->pendidikan,
+                'alamat' => $existing->alamat,
+                'rt' => $existing->rt,
+                'rw' => $existing->rw,
+                'dusun' => $existing->dusun,
+                'status_penduduk' => $existing->status_penduduk,
+            ])
+            ->assertRedirect(route('admin.penduduk.index'))
+            ->assertSessionHas('toast_success');
+
+        $this->assertSame('Petani Sawit Mandiri', $existing->fresh()->pekerjaan);
     }
 
     public function test_staf_can_activate_and_deactivate_citizen_account_with_notification_and_audit(): void

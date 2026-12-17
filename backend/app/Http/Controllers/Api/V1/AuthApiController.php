@@ -92,17 +92,29 @@ class AuthApiController extends Controller
     public function login(LoginApiRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $identifier = $validated['identifier'];
+        $identifier = trim((string) $validated['identifier']);
+        $normalizedEmail = mb_strtolower($identifier, 'UTF-8');
+        $normalizedNik = preg_replace('/[\s\-]+/u', '', $identifier) ?? $identifier;
         $deviceName = $validated['device_name'] ?? 'sid-android-app';
 
         $user = User::with('masyarakat')
-            ->where(function ($query) use ($identifier): void {
-                $query->whereRaw('LOWER(email) = ?', [strtolower($identifier)])
-                    ->orWhere('nik', $identifier);
+            ->where(function ($query) use ($normalizedEmail, $normalizedNik): void {
+                $query->whereRaw('TRIM(LOWER(email)) = ?', [$normalizedEmail])
+                    ->orWhere('nik', $normalizedNik)
+                    ->orWhereHas('masyarakat', function ($masyarakatQuery) use ($normalizedNik): void {
+                        $masyarakatQuery->where('nik', $normalizedNik);
+                    });
             })
             ->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        $rawPassword = (string) $validated['password'];
+        $trimmedPassword = preg_replace('/^[\s\x{00A0}\x{200B}\x{FEFF}]+|[\s\x{00A0}\x{200B}\x{FEFF}]+$/u', '', $rawPassword) ?? trim($rawPassword);
+        $passwordMatches = $user !== null && (
+            Hash::check($rawPassword, $user->password)
+            || ($trimmedPassword !== $rawPassword && Hash::check($trimmedPassword, $user->password))
+        );
+
+        if (! $user || ! $passwordMatches) {
             return $this->errorResponse('Email/NIK atau kata sandi tidak sesuai.', 401);
         }
 

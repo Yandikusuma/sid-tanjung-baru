@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api-auth', function (Request $request) {
-            $identifier = Str::lower((string) ($request->input('identifier') ?? $request->input('email') ?? $request->input('login') ?? ''));
+            $identifier = Str::lower(trim((string) ($request->input('identifier') ?? $request->input('email') ?? $request->input('login') ?? $request->input('nik') ?? '')));
 
             return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
         });

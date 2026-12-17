@@ -118,12 +118,19 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final String sanitizedIdentifier = identifier
+          .replaceAll(RegExp(r'[\u00A0\u200B\uFEFF]'), ' ')
+          .trim();
+      final String normalizedIdentifier = sanitizedIdentifier.contains('@')
+          ? sanitizedIdentifier.replaceAll(RegExp(r'\s+'), '').toLowerCase()
+          : sanitizedIdentifier;
+
       final ApiEnvelope response = await apiClient.post(
         '/auth/login',
         requiresAuth: false,
         isLoginRequest: true,
         data: <String, dynamic>{
-          'identifier': identifier.trim(),
+          'identifier': normalizedIdentifier,
           'password': password,
           'device_name': 'android-sid-tanjung-baru',
         },

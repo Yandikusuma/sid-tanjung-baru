@@ -190,6 +190,85 @@ class Wave5ApiTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/auth/me')->assertStatus(401);
     }
 
+    public function test_mobile_login_succeeds_for_warga1_and_kadus1_with_android_keyboard_edge_cases(): void
+    {
+        // 1. Exact Flutter payload for warga1@tanjungbaru.test
+        $wargaRes = $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.101'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => 'warga1@tanjungbaru.test',
+                'password' => 'Simulasi123!',
+                'device_name' => 'android-sid-tanjung-baru',
+            ]);
+
+        $wargaRes->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.token_type', 'Bearer')
+            ->assertJsonPath('data.user.email', 'warga1@tanjungbaru.test')
+            ->assertJsonPath('data.user.role', User::ROLE_MASYARAKAT)
+            ->assertJsonPath('data.user.status_akun', User::STATUS_AKTIF);
+        $this->assertNotEmpty($wargaRes->json('data.token'));
+
+        // 2. Exact Flutter payload for kadus1@tanjungbaru.test
+        $kadusRes = $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.102'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => 'kadus1@tanjungbaru.test',
+                'password' => 'Simulasi123!',
+                'device_name' => 'android-sid-tanjung-baru',
+            ]);
+
+        $kadusRes->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.token_type', 'Bearer')
+            ->assertJsonPath('data.user.email', 'kadus1@tanjungbaru.test')
+            ->assertJsonPath('data.user.role', User::ROLE_RT_KADUS)
+            ->assertJsonPath('data.user.status_akun', User::STATUS_AKTIF);
+        $this->assertNotEmpty($kadusRes->json('data.token'));
+
+        // 3. Android keyboard auto-capitalization, trailing space, auto-space after dot, & password trailing space
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.103'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => "  Warga1@TanjungBaru. Test \u{00A0}",
+                'password' => 'Simulasi123! ',
+                'device_name' => 'android-sid-tanjung-baru',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'warga1@tanjungbaru.test');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.104'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => "Kadus1@tanjungbaru.test\u{200B} ",
+                'password' => "Simulasi123!\n",
+                'device_name' => 'android-sid-tanjung-baru',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'kadus1@tanjungbaru.test');
+
+        // 4. NIK lookup falls back to linked masyarakat.nik even when users.nik is null
+        $originalNik = $this->warga1->nik;
+        $this->warga1->update(['nik' => null]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.105'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => '1505000000000003',
+                'password' => 'Simulasi123!',
+                'device_name' => 'android-sid-tanjung-baru',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'warga1@tanjungbaru.test');
+
+        $this->warga1->update(['nik' => $originalNik]);
+
+        // 5. Wrong password is still cleanly rejected with 401
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.106'])
+            ->postJson('/api/v1/auth/login', [
+                'identifier' => 'warga1@tanjungbaru.test',
+                'password' => 'SalahSandi123!',
+            ])
+            ->assertStatus(401)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Email/NIK atau kata sandi tidak sesuai.');
+    }
+
     public function test_public_info_and_apbdes_api_exclude_drafts_and_return_accurate_summary(): void
     {
         $token = $this->issueToken($this->warga1);

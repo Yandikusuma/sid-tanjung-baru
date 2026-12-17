@@ -30,6 +30,9 @@ class AppTextField extends StatefulWidget {
     this.onFieldSubmitted,
     this.autofillHints,
     this.fillColor,
+    this.autocorrect,
+    this.enableSuggestions,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final String label;
@@ -52,6 +55,9 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final Iterable<String>? autofillHints;
   final Color? fillColor;
+  final bool? autocorrect;
+  final bool? enableSuggestions;
+  final TextCapitalization textCapitalization;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -94,7 +100,21 @@ class _AppTextFieldState extends State<AppTextField> {
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           obscureText: widget.isPassword ? _obscureText : false,
-          keyboardType: widget.keyboardType,
+          autocorrect: widget.autocorrect ??
+              !(widget.isPassword ||
+                  widget.keyboardType == TextInputType.emailAddress ||
+                  widget.keyboardType == TextInputType.url),
+          enableSuggestions: widget.enableSuggestions ??
+              !(widget.isPassword ||
+                  widget.keyboardType == TextInputType.emailAddress ||
+                  widget.keyboardType == TextInputType.url),
+          textCapitalization: widget.isPassword ||
+                  widget.keyboardType == TextInputType.emailAddress ||
+                  widget.keyboardType == TextInputType.url
+              ? TextCapitalization.none
+              : widget.textCapitalization,
+          keyboardType: widget.keyboardType ??
+              (widget.isPassword ? TextInputType.visiblePassword : null),
           textInputAction: widget.textInputAction,
           inputFormatters: widget.inputFormatters,
           maxLength: widget.maxLength,

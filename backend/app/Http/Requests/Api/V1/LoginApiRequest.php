@@ -13,10 +13,27 @@ class LoginApiRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $identifier = $this->input('identifier') ?? $this->input('email') ?? $this->input('login');
-        if ($identifier !== null) {
+        $rawIdentifier = null;
+        foreach (['identifier', 'email', 'login', 'nik'] as $key) {
+            $value = $this->input($key);
+            if ($value !== null && trim((string) $value) !== '') {
+                $rawIdentifier = (string) $value;
+                break;
+            }
+        }
+
+        if ($rawIdentifier !== null) {
+            // Hapus spasi tepi, non-breaking space (\u00A0), dan zero-width/BOM dari clipboard Android
+            $cleaned = preg_replace('/[\x{00A0}\x{200B}\x{FEFF}]/u', ' ', $rawIdentifier) ?? $rawIdentifier;
+            $cleaned = trim($cleaned);
+
+            // Jika format email atau angka NIK, hapus spasi sisipan keyboard Android (mis. spasi otomatis setelah titik)
+            if (str_contains($cleaned, '@') || preg_match('/^[\d\s\-]+$/', $cleaned) === 1) {
+                $cleaned = preg_replace('/[\s\-]+/u', '', $cleaned) ?? $cleaned;
+            }
+
             $this->merge([
-                'identifier' => trim((string) $identifier),
+                'identifier' => $cleaned,
             ]);
         }
     }

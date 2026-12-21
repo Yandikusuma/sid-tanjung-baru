@@ -13,6 +13,25 @@ class PendudukRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $merge = [];
+
+        if (! $this->has('kel_desa')) {
+            $merge['kel_desa'] = 'Tanjung Baru';
+        }
+
+        if (! $this->has('kewarganegaraan')) {
+            $merge['kewarganegaraan'] = 'WNI';
+        } elseif (is_string($this->input('kewarganegaraan'))) {
+            $merge['kewarganegaraan'] = strtoupper(trim($this->input('kewarganegaraan')));
+        }
+
+        if ($merge !== []) {
+            $this->merge($merge);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -35,10 +54,12 @@ class PendudukRequest extends FormRequest
             'agama' => ['required', 'string', 'max:30'],
             'status_perkawinan' => ['required', 'string', 'max:40'],
             'pekerjaan' => ['nullable', 'string', 'max:100'],
+            'kewarganegaraan' => ['required', 'in:WNI,WNA'],
             'pendidikan' => ['nullable', 'string', 'max:80'],
             'alamat' => ['required', 'string', 'max:1000'],
             'rt' => ['required', 'string', 'max:5'],
             'rw' => ['nullable', 'string', 'max:5'],
+            'kel_desa' => ['required', 'string', 'max:100'],
             'dusun' => ['required', 'string', 'max:60'],
             'status_penduduk' => ['required', 'in:aktif,pindah,meninggal'],
         ];
@@ -55,7 +76,7 @@ class PendudukRequest extends FormRequest
             'nik.unique' => 'NIK tersebut sudah terdaftar pada data penduduk.',
             'no_kk.required' => 'Nomor KK wajib diisi.',
             'no_kk.digits' => 'Nomor KK harus tepat 16 digit angka.',
-            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.required' => 'Nama wajib diisi.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'jenis_kelamin.in' => 'Jenis kelamin harus Laki-laki (L) atau Perempuan (P).',
             'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
@@ -63,8 +84,11 @@ class PendudukRequest extends FormRequest
             'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
             'agama.required' => 'Agama wajib diisi.',
             'status_perkawinan.required' => 'Status perkawinan wajib diisi.',
-            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'kewarganegaraan.required' => 'Kewarganegaraan wajib dipilih.',
+            'kewarganegaraan.in' => 'Kewarganegaraan harus WNI atau WNA.',
+            'alamat.required' => 'Alamat wajib diisi.',
             'rt.required' => 'Nomor RT wajib diisi.',
+            'kel_desa.required' => 'Kel/Desa wajib diisi.',
             'dusun.required' => 'Nama dusun wajib diisi.',
             'status_penduduk.required' => 'Status penduduk wajib dipilih.',
         ];

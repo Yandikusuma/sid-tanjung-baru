@@ -95,7 +95,7 @@
                     :actionHref="$isStaf ? route('admin.informasi.create') : null"
                 />
             @else
-                <x-ui.table :headers="$isStaf ? ['Judul & Ringkasan', 'Jenis', 'Status & Terbit', 'Penulis', 'Aksi'] : ['Judul & Ringkasan', 'Jenis', 'Status & Terbit', 'Penulis']">
+                <x-ui.table :headers="['Judul & Ringkasan', 'Jenis', 'Status & Terbit', 'Penulis', 'Aksi']">
                     @foreach ($informasiList as $item)
                         <tr>
                             <td>
@@ -127,9 +127,10 @@
                             <td class="whitespace-nowrap text-[13px] text-[#222A23]">
                                 {{ $item->penulis?->nama ?? '-' }}
                             </td>
-                            @if ($isStaf)
-                                <td class="whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
+                            <td class="whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <x-ui.button variant="outline" :href="route('admin.informasi.show', $item)" icon="eye">Lihat</x-ui.button>
+                                    @if ($isStaf)
                                         <x-ui.button variant="outline" :href="route('admin.informasi.edit', $item)" icon="pencil">Ubah</x-ui.button>
                                         <button
                                             type="button"
@@ -138,9 +139,9 @@
                                         >
                                             <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
                                         </button>
-                                    </div>
-                                </td>
-                            @endif
+                                    @endif
+                                </div>
+                            </td>
                         </tr>
                     @endforeach
                 </x-ui.table>

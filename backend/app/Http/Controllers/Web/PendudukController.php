@@ -103,8 +103,31 @@ class PendudukController extends Controller
     public function create(): View
     {
         return view('admin.penduduk.form', [
-            'penduduk' => new Masyarakat(['status_penduduk' => 'aktif', 'agama' => 'Islam']),
+            'penduduk' => new Masyarakat([
+                'kel_desa' => 'Tanjung Baru',
+                'kewarganegaraan' => 'WNI',
+                'status_penduduk' => 'aktif',
+                'agama' => 'Islam',
+            ]),
             'isEdit' => false,
+        ]);
+    }
+
+    public function show(Request $request, Masyarakat $penduduk): View
+    {
+        $penduduk->load(['user.verifikator'])
+            ->loadCount('pengajuanSurat');
+
+        $riwayatSurat = $penduduk->pengajuanSurat()
+            ->with('jenisSurat')
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+
+        return view('admin.penduduk.show', [
+            'penduduk' => $penduduk,
+            'riwayatSurat' => $riwayatSurat,
+            'isStaf' => $request->user()?->role === User::ROLE_STAF_DESA,
         ]);
     }
 

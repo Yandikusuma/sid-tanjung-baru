@@ -46,10 +46,12 @@ Master data kependudukan masyarakat Desa Tanjung Baru (menjadi rujukan verifikas
 | `agama` | `VARCHAR(30)` | `NOT NULL` | Agama |
 | `status_perkawinan` | `VARCHAR(40)` | `NOT NULL` | Belum Kawin / Kawin / Cerai Hidup / Cerai Mati |
 | `pekerjaan` | `VARCHAR(100)` | `NULL` | Pekerjaan |
+| `kewarganegaraan` | `VARCHAR(20)` | `DEFAULT 'WNI', NOT NULL` | Kewarganegaraan (`WNI` / `WNA`) |
 | `pendidikan` | `VARCHAR(80)` | `NULL` | Pendidikan terakhir |
 | `alamat` | `TEXT` | `NOT NULL` | Alamat lengkap |
 | `rt` | `VARCHAR(5)` | `INDEX, NOT NULL` | Nomor RT (mis. `001`) |
 | `rw` | `VARCHAR(5)` | `NULL` | Nomor RW (opsional) |
+| `kel_desa` | `VARCHAR(100)` | `DEFAULT 'Tanjung Baru', NOT NULL` | Kelurahan / Desa sesuai e-KTP |
 | `dusun` | `VARCHAR(60)` | `INDEX, NOT NULL` | Nama Dusun |
 | `status_penduduk` | `ENUM('aktif','pindah','meninggal')` | `DEFAULT 'aktif'` | Status kependudukan |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
@@ -124,7 +126,10 @@ Transaksi utama permohonan surat warga beserta hasil penerbitan (nomor surat, QR
 | `qr_token` | `CHAR(36)` | `UNIQUE, NULL` | UUID v4 untuk payload portabel `SIDTB:{qr_token}` |
 | `kode_cetak` | `VARCHAR(10)` | `UNIQUE, NULL` | Kode cetak 6 karakter kapital untuk Fast-Print loket desa |
 | `file_pdf_path` | `VARCHAR(255)` | `NULL` | Path relatif di `storage/app/private/surat_pdf/` |
-| `dicetak_count` | `INT UNSIGNED` | `DEFAULT 0` | Jumlah cetak ulang di kantor desa |
+| `dicetak_count` | `INT UNSIGNED` | `DEFAULT 0` | Jumlah cetak ulang di kantor desa (kompatibilitas API/legacy) |
+| `dicetak_pada` | `TIMESTAMP` | `NULL` | Waktu cetak cepat QR terakhir di loket kantor desa |
+| `dicetak_oleh` | `BIGINT UNSIGNED` | `FK -> users.id (NULL ON DELETE), NULL` | ID petugas (`staf_desa`) yang terakhir mencetak cepat QR |
+| `jumlah_cetak` | `INT UNSIGNED` | `DEFAULT 0` | Jumlah total cetak cepat QR untuk audit UC-24 |
 | `created_at`, `updated_at` | `TIMESTAMP` | `NULL` | Timestamp standar |
 
 ---

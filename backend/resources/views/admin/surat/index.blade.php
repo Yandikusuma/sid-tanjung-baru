@@ -30,6 +30,41 @@
         </div>
     </div>
 
+    {{-- Sub-navigasi Alur Pengajuan -> Verifikasi & Cetak Cepat QR --}}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#EFECE3] border border-[#DED9CB]">
+            <a
+                href="{{ route('admin.surat.index') }}"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] text-[13px] font-semibold bg-[#FFFDF7] text-[#222A23] border border-[#DED9CB] transition-snappy"
+            >
+                <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Semua Pengajuan</span>
+            </a>
+            <a
+                href="{{ route('admin.surat.hasil-verifikasi') }}"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] text-[13px] font-semibold text-[#6D7065] hover:text-[#222A23] transition-snappy"
+            >
+                <i data-lucide="clipboard-check" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Hasil Verifikasi Surat</span>
+            </a>
+            <a
+                href="{{ route('admin.surat.hasil-cetak-qr') }}"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] text-[13px] font-semibold text-[#6D7065] hover:text-[#222A23] transition-snappy"
+            >
+                <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Hasil Cetak Cepat QR</span>
+            </a>
+        </div>
+
+        @if ($isStaf)
+            <x-ui.button variant="primary" :href="route('admin.cetak-cepat')" icon="qr-code">
+                Cetak Cepat QR
+            </x-ui.button>
+        @else
+            <x-ui.badge variant="neutral" icon="eye" label="Mode Lihat Saja (Kepala Desa)" />
+        @endif
+    </div>
+
     <x-ui.card padding="p-5">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
             <form method="GET" action="{{ route('admin.surat.index') }}" class="flex flex-wrap items-end gap-3 flex-1">
@@ -63,10 +98,6 @@
                     @endif
                 </div>
             </form>
-
-            <x-ui.button variant="primary" :href="route('admin.cetak-cepat')" icon="qr-code">
-                Cetak Cepat QR
-            </x-ui.button>
         </div>
 
         @if ($suratList->isEmpty())
@@ -101,9 +132,24 @@
                             <x-ui.badge :status="$row->status" />
                         </td>
                         <td class="whitespace-nowrap">
-                            <x-ui.button variant="outline" :href="route('admin.surat.show', $row)" icon="eye">
-                                Detail
-                            </x-ui.button>
+                            <div class="flex items-center gap-2">
+                                @if ($isStaf && $row->status === \App\Models\PengajuanSurat::STATUS_MENUNGGU_VERIFIKASI)
+                                    <x-ui.button variant="outline" :href="route('admin.surat.show', $row)" icon="clipboard-check">
+                                        Verifikasi
+                                    </x-ui.button>
+                                @elseif ($isStaf && $row->status === \App\Models\PengajuanSurat::STATUS_DISETUJUI && $row->kode_cetak)
+                                    <x-ui.button variant="outline" :href="route('admin.surat.show', $row)" icon="eye">
+                                        Detail
+                                    </x-ui.button>
+                                    <x-ui.button variant="outline" :href="route('admin.cetak-cepat', ['kode' => $row->kode_cetak])" icon="qr-code">
+                                        Cetak QR
+                                    </x-ui.button>
+                                @else
+                                    <x-ui.button variant="outline" :href="route('admin.surat.show', $row)" icon="eye">
+                                        Detail
+                                    </x-ui.button>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @endforeach

@@ -126,7 +126,7 @@
                     :actionHref="$isStaf ? route('admin.penduduk.create') : null"
                 />
             @else
-                <x-ui.table :headers="$isStaf ? ['NIK & No. KK', 'Nama Lengkap', 'Wilayah', 'Status & Akun', 'Aksi'] : ['NIK & No. KK', 'Nama Lengkap', 'Wilayah', 'Status & Akun']">
+                <x-ui.table :headers="['NIK & No. KK', 'Nama', 'Wilayah', 'Status & Akun', 'Aksi']">
                     @foreach ($pendudukList as $row)
                         <tr>
                             <td class="whitespace-nowrap">
@@ -155,9 +155,12 @@
                                     @endif
                                 </div>
                             </td>
-                            @if ($isStaf)
-                                <td class="whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
+                            <td class="whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <x-ui.button variant="outline" :href="route('admin.penduduk.show', $row)" icon="eye">
+                                        Detail
+                                    </x-ui.button>
+                                    @if ($isStaf)
                                         <x-ui.button variant="outline" :href="route('admin.penduduk.edit', $row)" icon="pencil">
                                             Ubah
                                         </x-ui.button>
@@ -168,9 +171,9 @@
                                         >
                                             <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
                                         </button>
-                                    </div>
-                                </td>
-                            @endif
+                                    @endif
+                                </div>
+                            </td>
                         </tr>
                     @endforeach
                 </x-ui.table>

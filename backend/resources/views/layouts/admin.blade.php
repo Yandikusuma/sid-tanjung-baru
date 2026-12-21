@@ -55,10 +55,18 @@
                 [
                     'label' => 'Pengajuan Surat',
                     'route' => 'admin.surat.index',
-                    'pattern' => 'admin.surat.*',
+                    'pattern' => ['admin.surat.index', 'admin.surat.show'],
                     'icon' => 'file-text',
                     'badge' => $counts['surat_menunggu_verifikasi'],
                     'visible' => true,
+                ],
+                [
+                    'label' => 'Cetak Cepat QR',
+                    'route' => 'admin.cetak-cepat',
+                    'pattern' => 'admin.cetak-cepat',
+                    'icon' => 'qr-code',
+                    'badge' => null,
+                    'visible' => $isStaf,
                 ],
                 [
                     'label' => 'Persetujuan Surat',
@@ -66,6 +74,22 @@
                     'pattern' => 'admin.persetujuan.*',
                     'icon' => 'file-check-2',
                     'badge' => $counts['surat_menunggu_persetujuan'],
+                    'visible' => $isKades,
+                ],
+                [
+                    'label' => 'Hasil Verifikasi Surat',
+                    'route' => 'admin.surat.hasil-verifikasi',
+                    'pattern' => 'admin.surat.hasil-verifikasi',
+                    'icon' => 'clipboard-check',
+                    'badge' => null,
+                    'visible' => $isKades,
+                ],
+                [
+                    'label' => 'Hasil Cetak Cepat QR',
+                    'route' => 'admin.surat.hasil-cetak-qr',
+                    'pattern' => 'admin.surat.hasil-cetak-qr',
+                    'icon' => 'printer',
+                    'badge' => null,
                     'visible' => $isKades,
                 ],
                 [
@@ -206,7 +230,10 @@
                         <ul class="space-y-1">
                             @foreach ($visibleItems as $item)
                                 @php
-                                    $isActive = request()->routeIs($item['pattern'] ?? $item['route']);
+                                    $routePattern = $item['pattern'] ?? $item['route'];
+                                    $isActive = is_array($routePattern)
+                                        ? request()->routeIs(...$routePattern)
+                                        : request()->routeIs($routePattern);
                                 @endphp
                                 <li>
                                     <a

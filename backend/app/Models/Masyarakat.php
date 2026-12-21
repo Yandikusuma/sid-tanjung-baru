@@ -20,10 +20,12 @@ class Masyarakat extends Model
         'agama',
         'status_perkawinan',
         'pekerjaan',
+        'kewarganegaraan',
         'pendidikan',
         'alamat',
         'rt',
         'rw',
+        'kel_desa',
         'dusun',
         'status_penduduk',
     ];

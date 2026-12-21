@@ -157,10 +157,21 @@
                             <dt class="text-[#6D7065]">Tanggal Terbit</dt>
                             <dd class="font-medium text-[#222A23] tabular-nums-strict">{{ $surat->disetujui_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</dd>
                         </div>
-                        <div class="flex items-center justify-between gap-2 py-2">
+                        <div class="flex items-center justify-between gap-2 py-2 border-b border-[#EFECE3]">
                             <dt class="text-[#6D7065]">Total Cetak Loket</dt>
-                            <dd class="font-semibold text-[#222A23] tabular-nums-strict">{{ $surat->dicetak_count }} kali</dd>
+                            <dd class="font-semibold text-[#222A23] tabular-nums-strict">{{ max((int) $surat->jumlah_cetak, (int) $surat->dicetak_count) }} kali</dd>
                         </div>
+                        @if ($surat->dicetak_pada || $surat->pencetak)
+                            <div class="flex items-center justify-between gap-2 py-2">
+                                <dt class="text-[#6D7065]">Cetak Terakhir</dt>
+                                <dd class="font-medium text-[#222A23] text-right tabular-nums-strict">
+                                    {{ $surat->pencetak?->nama ?? 'Staf Desa' }}
+                                    @if ($surat->dicetak_pada)
+                                        <span class="block text-[11px] text-[#6D7065]">{{ $surat->dicetak_pada->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</span>
+                                    @endif
+                                </dd>
+                            </div>
+                        @endif
                     </dl>
 
                     @if ($qrSvg)
@@ -180,9 +191,15 @@
                     @endif
 
                     <div class="flex flex-col gap-2.5">
-                        <x-ui.button variant="primary" :href="route('admin.surat.pdf', ['surat' => $surat, 'print' => 1])" target="_blank" rel="noopener" icon="printer" :fullWidth="true">
-                            Buka &amp; Cetak PDF Resmi
-                        </x-ui.button>
+                        @if ($isStaf)
+                            <x-ui.button variant="primary" :href="route('admin.surat.pdf', ['surat' => $surat, 'print' => 1])" target="_blank" rel="noopener" icon="printer" :fullWidth="true">
+                                Buka &amp; Cetak PDF Resmi
+                            </x-ui.button>
+                        @else
+                            <x-ui.button variant="primary" :href="route('admin.surat.pdf', ['surat' => $surat])" target="_blank" rel="noopener" icon="eye" :fullWidth="true">
+                                Lihat PDF Resmi
+                            </x-ui.button>
+                        @endif
                         <x-ui.button variant="outline" :href="route('admin.surat.pdf', ['surat' => $surat, 'download' => 1])" icon="download" :fullWidth="true">
                             Unduh Berkas PDF
                         </x-ui.button>

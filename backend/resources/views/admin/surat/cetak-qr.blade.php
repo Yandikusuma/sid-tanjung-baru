@@ -80,7 +80,14 @@
                 </div>
                 <div>
                     <dt class="text-[12px] font-semibold uppercase text-[#6D7065]">Riwayat Cetak Loket</dt>
-                    <dd class="mt-0.5 font-semibold text-[#222A23] tabular-nums-strict">{{ $surat->dicetak_count }} kali dicetak</dd>
+                    <dd class="mt-0.5 font-semibold text-[#222A23] tabular-nums-strict">
+                        {{ max((int) $surat->jumlah_cetak, (int) $surat->dicetak_count) }} kali dicetak
+                        @if ($surat->dicetak_pada)
+                            <span class="block text-[12px] font-normal text-[#6D7065]">
+                                Terakhir: {{ $surat->dicetak_pada->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB ({{ $surat->pencetak?->nama ?? 'Staf Desa' }})
+                            </span>
+                        @endif
+                    </dd>
                 </div>
             </dl>
 
@@ -117,6 +124,43 @@
                 title="Siap Melayani Cetak Cepat Loket Desa"
                 description="Masukkan kode cetak dari warga atau pindai QR SIDTB menggunakan scanner untuk menampilkan dan mencetak surat resmi secara instan."
             />
+        </x-ui.card>
+    @endif
+
+    @if (isset($recentPrints) && $recentPrints->isNotEmpty())
+        <x-ui.card
+            title="Riwayat Cetak Cepat QR Terbaru"
+            subtitle="Setiap aksi cetak tercatat otomatis (petugas, waktu, dan jumlah cetak) untuk audit Kepala Desa."
+            padding="p-5"
+        >
+            <x-ui.table :headers="['Nomor & Kode Cetak', 'Pemohon', 'Dicetak Oleh', 'Waktu Terakhir', 'Jumlah']">
+                @foreach ($recentPrints as $item)
+                    <tr>
+                        <td class="whitespace-nowrap">
+                            <p class="font-semibold text-[#222A23] tabular-nums-strict">{{ $item->nomor_surat ?: $item->kode_pengajuan }}</p>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded bg-[#EFECE3] text-[#222A23] text-[11px] font-bold tracking-wider tabular-nums-strict">
+                                {{ $item->kode_cetak }}
+                            </span>
+                        </td>
+                        <td>
+                            <p class="font-medium text-[#222A23]">{{ $item->masyarakat?->nama_lengkap ?? '-' }}</p>
+                            <p class="text-[12px] text-[#6D7065]">{{ $item->jenisSurat?->kode ?? '-' }}</p>
+                        </td>
+                        <td class="whitespace-nowrap text-[13px] text-[#222A23]">{{ $item->pencetak?->nama ?? 'Staf Desa' }}</td>
+                        <td class="whitespace-nowrap text-[13px] text-[#6D7065] tabular-nums-strict">
+                            {{ $item->dicetak_pada?->timezone('Asia/Jakarta')->format('d/m/Y H:i') ? $item->dicetak_pada->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
+                        </td>
+                        <td class="whitespace-nowrap font-semibold text-[#235334] tabular-nums-strict">
+                            {{ max((int) $item->jumlah_cetak, (int) $item->dicetak_count) }}x
+                        </td>
+                    </tr>
+                @endforeach
+            </x-ui.table>
+            <div class="mt-4 flex justify-end">
+                <x-ui.button variant="outline" :href="route('admin.surat.hasil-cetak-qr')" icon="printer">
+                    Lihat Semua Hasil Cetak Cepat QR
+                </x-ui.button>
+            </div>
         </x-ui.card>
     @endif
 </div>

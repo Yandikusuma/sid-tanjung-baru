@@ -14,6 +14,7 @@
     $pengaduanTerbaru = $dashboard['pengaduan_terbaru'];
     $apbdes = $kpi['apbdes'];
     $persenClamped = min(100, max(0, (float) $apbdes['persentase']));
+    $isStaf = auth()->user()?->role === \App\Models\User::ROLE_STAF_DESA;
 
     $aduanBarColors = [
         \App\Models\Pengaduan::STATUS_BARU => 'bg-[#D98B48]',
@@ -388,52 +389,100 @@
 
         {{-- Right Column (4 cols): Fast-Print QR Card + Latest Pengaduan Disposition Feed --}}
         <div class="xl:col-span-4 space-y-6">
-            {{-- Aksi Cepat Cetak QR (Sole Primary #263D2D CTA on Dashboard) --}}
-            <section class="card-elevated-luxury rounded-[14px] overflow-hidden anim-fade-up anim-delay-3">
-                {{-- Quiet-luxury 3px solid institutional accent hairline (zero gradients) --}}
-                <div class="flex h-[3px] w-full" aria-hidden="true">
-                    <span class="flex-1 bg-[#263D2D]"></span>
-                    <span class="w-16 bg-[#AE8546]"></span>
-                    <span class="flex-1 bg-[#263D2D]"></span>
-                </div>
-
-                <div class="px-5 py-4 border-b border-[#EFECE3] flex items-start gap-3">
-                    <span class="flex items-center justify-center w-10 h-10 rounded-[10px] bg-[#EFECE3] border border-[#DED9CB] text-[#263D2D] shrink-0">
-                        <i data-lucide="qr-code" class="w-5 h-5" aria-hidden="true"></i>
-                    </span>
-                    <div>
-                        <h2 class="text-[16px] font-semibold text-[#222A23] leading-snug">
-                            Aksi Cepat Cetak QR
-                        </h2>
-                        <p class="mt-0.5 text-[12px] text-[#6D7065]">
-                            Layanan cepat cetak surat terbit di loket kantor desa.
-                        </p>
+            @if ($isStaf)
+                {{-- Aksi Cepat Cetak QR (Khusus Staf Desa — UC-27) --}}
+                <section class="card-elevated-luxury rounded-[14px] overflow-hidden anim-fade-up anim-delay-3">
+                    {{-- Quiet-luxury 3px solid institutional accent hairline (zero gradients) --}}
+                    <div class="flex h-[3px] w-full" aria-hidden="true">
+                        <span class="flex-1 bg-[#263D2D]"></span>
+                        <span class="w-16 bg-[#AE8546]"></span>
+                        <span class="flex-1 bg-[#263D2D]"></span>
                     </div>
-                </div>
 
-                <div class="p-5">
-                    <form method="GET" action="{{ route('admin.cetak-cepat') }}" class="space-y-4">
-                        <x-ui.input
-                            name="kode"
-                            icon="scan-line"
-                            label="Kode Cetak Surat"
-                            placeholder="Contoh: TB-26A1"
-                            maxlength="64"
-                            helper="Masukkan kode cetak 6 karakter atau tempel hasil pindai QR SIDTB untuk langsung membuka pratinjau cetak."
-                            class="uppercase tracking-[0.12em] font-mono font-semibold tabular-nums-strict"
-                        />
+                    <div class="px-5 py-4 border-b border-[#EFECE3] flex items-start gap-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-[10px] bg-[#EFECE3] border border-[#DED9CB] text-[#263D2D] shrink-0">
+                            <i data-lucide="qr-code" class="w-5 h-5" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-[16px] font-semibold text-[#222A23] leading-snug">
+                                Aksi Cepat Cetak QR
+                            </h2>
+                            <p class="mt-0.5 text-[12px] text-[#6D7065]">
+                                Layanan cepat cetak surat terbit di loket kantor desa.
+                            </p>
+                        </div>
+                    </div>
 
-                        <button
-                            type="submit"
-                            class="btn-luxury-primary group w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] text-[14px] font-semibold cursor-pointer"
+                    <div class="p-5">
+                        <form method="GET" action="{{ route('admin.cetak-cepat') }}" class="space-y-4">
+                            <x-ui.input
+                                name="kode"
+                                icon="scan-line"
+                                label="Kode Cetak Surat"
+                                placeholder="Contoh: TB-26A1"
+                                maxlength="64"
+                                helper="Masukkan kode cetak 6 karakter atau tempel hasil pindai QR SIDTB untuk langsung membuka pratinjau cetak."
+                                class="uppercase tracking-[0.12em] font-mono font-semibold tabular-nums-strict"
+                            />
+
+                            <button
+                                type="submit"
+                                class="btn-luxury-primary group w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] text-[14px] font-semibold cursor-pointer"
+                            >
+                                <i data-lucide="printer" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                <span>Cari &amp; Siapkan Cetak</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform duration-150" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            @else
+                {{-- Pantauan Verifikasi & Cetak Cepat QR (Khusus Kepala Desa — UC-23 & UC-24) --}}
+                <section class="card-elevated-luxury rounded-[14px] overflow-hidden anim-fade-up anim-delay-3">
+                    <div class="flex h-[3px] w-full" aria-hidden="true">
+                        <span class="flex-1 bg-[#263D2D]"></span>
+                        <span class="w-16 bg-[#AE8546]"></span>
+                        <span class="flex-1 bg-[#263D2D]"></span>
+                    </div>
+
+                    <div class="px-5 py-4 border-b border-[#EFECE3] flex items-start gap-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-[10px] bg-[#EFECE3] border border-[#DED9CB] text-[#263D2D] shrink-0">
+                            <i data-lucide="clipboard-check" class="w-5 h-5" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-[16px] font-semibold text-[#222A23] leading-snug">
+                                Pantauan Persuratan Desa
+                            </h2>
+                            <p class="mt-0.5 text-[12px] text-[#6D7065]">
+                                Akses cepat hasil verifikasi staf dan riwayat cetak cepat QR.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 space-y-2.5">
+                        <a
+                            href="{{ route('admin.surat.hasil-verifikasi') }}"
+                            class="group flex items-center justify-between gap-3 p-3.5 rounded-[10px] bg-[#F6F3EB] border border-[#DED9CB] hover:border-[#263D2D]/40 transition-snappy"
                         >
-                            <i data-lucide="printer" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                            <span>Cari &amp; Siapkan Cetak</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform duration-150" aria-hidden="true"></i>
-                        </button>
-                    </form>
-                </div>
-            </section>
+                            <span class="flex items-center gap-3 min-w-0">
+                                <i data-lucide="clipboard-check" class="w-4 h-4 text-[#263D2D] shrink-0" aria-hidden="true"></i>
+                                <span class="text-[13.5px] font-semibold text-[#222A23] truncate">Hasil Verifikasi Surat</span>
+                            </span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-[#6D7065] group-hover:translate-x-0.5 transition-transform duration-150 shrink-0" aria-hidden="true"></i>
+                        </a>
+                        <a
+                            href="{{ route('admin.surat.hasil-cetak-qr') }}"
+                            class="group flex items-center justify-between gap-3 p-3.5 rounded-[10px] bg-[#F6F3EB] border border-[#DED9CB] hover:border-[#263D2D]/40 transition-snappy"
+                        >
+                            <span class="flex items-center gap-3 min-w-0">
+                                <i data-lucide="printer" class="w-4 h-4 text-[#263D2D] shrink-0" aria-hidden="true"></i>
+                                <span class="text-[13.5px] font-semibold text-[#222A23] truncate">Hasil Cetak Cepat QR</span>
+                            </span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-[#6D7065] group-hover:translate-x-0.5 transition-transform duration-150 shrink-0" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+            @endif
 
             {{-- Ringkasan Pengaduan Terbaru --}}
             <section class="card-elevated-luxury rounded-[14px] overflow-hidden anim-fade-up anim-delay-4">

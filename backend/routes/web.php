@@ -52,7 +52,7 @@ Route::prefix('admin')
         Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 
         // =====================================================================
-        // WAVE 3: Data Penduduk & Verifikasi Akun (UC-12)
+        // Data Penduduk & Verifikasi Akun (UC-12 Staf Desa / UC-21 Kades Read-Only)
         // =====================================================================
         Route::get('/penduduk', [PendudukController::class, 'index'])->name('penduduk.index');
 
@@ -66,8 +66,10 @@ Route::prefix('admin')
             Route::post('/penduduk/akun/{user}/nonaktifkan', [PendudukController::class, 'deactivateAccount'])->name('penduduk.akun.nonaktifkan');
         });
 
+        Route::get('/penduduk/{penduduk}', [PendudukController::class, 'show'])->name('penduduk.show');
+
         // =====================================================================
-        // WAVE 3: Master Jenis Surat (UC-13)
+        // Master Jenis Surat (UC-13 Staf Desa / UC-22 Kades Read-Only)
         // =====================================================================
         Route::get('/jenis-surat', [JenisSuratController::class, 'index'])->name('jenis-surat.index');
 
@@ -80,17 +82,21 @@ Route::prefix('admin')
         });
 
         // =====================================================================
-        // WAVE 3: Pengajuan Surat, Cetak Cepat QR & Private File Access (UC-14)
+        // Pengajuan Surat (UC-14), Verifikasi & Cetak Cepat QR (UC-27 Staf),
+        // serta Monitoring Hasil Verifikasi (UC-23) & Hasil Cetak QR (UC-24)
         // =====================================================================
         Route::get('/surat', [SuratController::class, 'index'])->name('surat.index');
-        Route::get('/surat/cetak-qr', [SuratController::class, 'fastPrint'])->name('cetak-cepat');
+        Route::get('/surat/hasil-verifikasi', [SuratController::class, 'verificationResults'])->name('surat.hasil-verifikasi');
+        Route::get('/surat/hasil-cetak-qr', [SuratController::class, 'quickPrintResults'])->name('surat.hasil-cetak-qr');
+
+        Route::middleware('role:staf_desa')->group(function (): void {
+            Route::get('/surat/cetak-qr', [SuratController::class, 'fastPrint'])->name('cetak-cepat');
+            Route::post('/surat/{surat}/verifikasi', [SuratController::class, 'verify'])->name('surat.verify');
+        });
+
         Route::get('/surat/lampiran/{lampiran}', [SuratController::class, 'streamAttachment'])->name('surat.lampiran');
         Route::get('/surat/{surat}/pdf', [SuratController::class, 'streamPdf'])->name('surat.pdf');
         Route::get('/surat/{surat}', [SuratController::class, 'show'])->name('surat.show');
-
-        Route::post('/surat/{surat}/verifikasi', [SuratController::class, 'verify'])
-            ->middleware('role:staf_desa')
-            ->name('surat.verify');
 
         // =====================================================================
         // WAVE 4: Pengaduan Masyarakat & Disposisi RT/Kadus (UC-18 — Staf & Kades)
@@ -103,7 +109,7 @@ Route::prefix('admin')
         Route::post('/pengaduan/{pengaduan}/tanggapi', [PengaduanController::class, 'respond'])->name('pengaduan.tanggapi');
 
         // =====================================================================
-        // WAVE 4: Informasi Publik & Profil Resmi Desa (UC-15)
+        // Informasi Publik & Profil Resmi Desa (UC-15 Staf / UC-25 Kades Read-Only)
         // =====================================================================
         Route::get('/informasi-publik', [InformasiPublikController::class, 'index'])->name('informasi.index');
 
@@ -115,6 +121,8 @@ Route::prefix('admin')
             Route::delete('/informasi-publik/{informasi}', [InformasiPublikController::class, 'destroy'])->name('informasi.destroy');
             Route::put('/informasi-publik/profil-desa/simpan', [InformasiPublikController::class, 'updateProfil'])->name('informasi.profil.update');
         });
+
+        Route::get('/informasi-publik/{informasi}', [InformasiPublikController::class, 'show'])->name('informasi.show');
 
         // =====================================================================
         // WAVE 4: Transparansi Anggaran Desa / APBDes (UC-16)

@@ -79,6 +79,16 @@ class InformasiPublikController extends Controller
         ]);
     }
 
+    public function show(Request $request, InformasiPublik $informasi): View
+    {
+        $informasi->load('penulis');
+
+        return view('admin.informasi.show', [
+            'informasi' => $informasi,
+            'isStaf' => $request->user()?->role === User::ROLE_STAF_DESA,
+        ]);
+    }
+
     public function store(InformasiPublikRequest $request): RedirectResponse
     {
         $this->informasiService->create(

@@ -701,11 +701,19 @@ class SuratService
     }
 
     /**
-     * Catat cetak cepat loket kantor desa dan naikkan penghitung dicetak_count.
+     * Catat cetak cepat loket kantor desa dan perbarui kolom audit cetak cepat QR.
      */
     public function recordFastPrint(PengajuanSurat $surat, User $actor, ?string $ip = null): void
     {
-        $surat->increment('dicetak_count');
+        $now = now();
+        $nextCount = max((int) $surat->jumlah_cetak, (int) $surat->dicetak_count) + 1;
+
+        $surat->forceFill([
+            'dicetak_count' => $nextCount,
+            'jumlah_cetak' => $nextCount,
+            'dicetak_pada' => $now,
+            'dicetak_oleh' => $actor->id,
+        ])->save();
 
         $this->auditLogService->record(
             userId: $actor->id,
@@ -713,7 +721,7 @@ class SuratService
             modul: 'cetak_cepat',
             referensiId: $surat->id,
             ipAddress: $ip,
-            deskripsi: sprintf('%s mencetak surat %s (%s) via loket Cetak Cepat QR.', $actor->nama, $surat->kode_pengajuan, $surat->nomor_surat),
+            deskripsi: sprintf('%s mencetak surat %s (%s) via loket Cetak Cepat QR (cetak ke-%d).', $actor->nama, $surat->kode_pengajuan, $surat->nomor_surat, $nextCount),
         );
     }
 

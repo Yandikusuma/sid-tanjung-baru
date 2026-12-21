@@ -35,6 +35,9 @@ class PengajuanSurat extends Model
         'kode_cetak',
         'file_pdf_path',
         'dicetak_count',
+        'dicetak_pada',
+        'dicetak_oleh',
+        'jumlah_cetak',
     ];
 
     protected $casts = [
@@ -42,6 +45,8 @@ class PengajuanSurat extends Model
         'diverifikasi_at' => 'datetime',
         'disetujui_at' => 'datetime',
         'dicetak_count' => 'integer',
+        'dicetak_pada' => 'datetime',
+        'jumlah_cetak' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -72,6 +77,11 @@ class PengajuanSurat extends Model
     public function penyetuju(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+
+    public function pencetak(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dicetak_oleh');
     }
 
     public function lampiran(): HasMany

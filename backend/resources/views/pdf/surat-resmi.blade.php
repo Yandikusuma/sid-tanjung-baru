@@ -245,22 +245,17 @@
     Yang bertanda tangan di bawah ini Kepala Desa Tanjung Baru, Kecamatan Bahar Selatan, Kabupaten Muaro Jambi, Provinsi Jambi, menerangkan dengan sebenarnya bahwa:
 </p>
 
-{{-- Biodata Penduduk --}}
+{{-- Biodata Penduduk (Selaras Urutan e-KTP) --}}
 <table class="biodata-table">
-    <tr>
-        <td class="biodata-label">Nama Lengkap</td>
-        <td class="biodata-colon">:</td>
-        <td class="biodata-value"><strong>{{ $penduduk?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</strong></td>
-    </tr>
     <tr>
         <td class="biodata-label">NIK</td>
         <td class="biodata-colon">:</td>
         <td class="biodata-value">{{ $penduduk?->nik ?? $surat->user?->nik ?? '-' }}</td>
     </tr>
     <tr>
-        <td class="biodata-label">Nomor Kartu Keluarga</td>
+        <td class="biodata-label">Nama</td>
         <td class="biodata-colon">:</td>
-        <td class="biodata-value">{{ $penduduk?->no_kk ?? '-' }}</td>
+        <td class="biodata-value"><strong>{{ $penduduk?->nama_lengkap ?? $surat->user?->nama ?? '-' }}</strong></td>
     </tr>
     <tr>
         <td class="biodata-label">Tempat / Tanggal Lahir</td>
@@ -273,6 +268,21 @@
         <td class="biodata-value">{{ $jenisKelamin }}</td>
     </tr>
     <tr>
+        <td class="biodata-label">Alamat</td>
+        <td class="biodata-colon">:</td>
+        <td class="biodata-value">
+            {{ $penduduk?->alamat ?? '-' }}
+            @if ($penduduk?->rt || $penduduk?->dusun)
+                (RT {{ $penduduk->rt ?? '-' }}{{ $penduduk->rw ? ' / RW ' . $penduduk->rw : '' }}, Kel/Desa {{ $penduduk->kel_desa ?: 'Tanjung Baru' }}{{ $penduduk->dusun ? ', ' . $penduduk->dusun : '' }})
+            @endif
+        </td>
+    </tr>
+    <tr>
+        <td class="biodata-label">Kel/Desa</td>
+        <td class="biodata-colon">:</td>
+        <td class="biodata-value">{{ $penduduk?->kel_desa ?: 'Tanjung Baru' }}</td>
+    </tr>
+    <tr>
         <td class="biodata-label">Agama / Status</td>
         <td class="biodata-colon">:</td>
         <td class="biodata-value">{{ $penduduk?->agama ?? '-' }} / {{ $penduduk?->status_perkawinan ?? '-' }}</td>
@@ -283,14 +293,14 @@
         <td class="biodata-value">{{ $penduduk?->pekerjaan ?? '-' }}</td>
     </tr>
     <tr>
-        <td class="biodata-label">Alamat</td>
+        <td class="biodata-label">Kewarganegaraan</td>
         <td class="biodata-colon">:</td>
-        <td class="biodata-value">
-            {{ $penduduk?->alamat ?? '-' }}
-            @if ($penduduk?->rt || $penduduk?->dusun)
-                (RT {{ $penduduk->rt ?? '-' }}{{ $penduduk->rw ? ' / RW ' . $penduduk->rw : '' }}, {{ $penduduk->dusun ?? '' }})
-            @endif
-        </td>
+        <td class="biodata-value">{{ $penduduk?->kewarganegaraan ?: 'WNI' }}</td>
+    </tr>
+    <tr>
+        <td class="biodata-label">Nomor Kartu Keluarga</td>
+        <td class="biodata-colon">:</td>
+        <td class="biodata-value">{{ $penduduk?->no_kk ?? '-' }}</td>
     </tr>
     <tr>
         <td class="biodata-label">Keperluan</td>
